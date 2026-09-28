@@ -11,6 +11,7 @@ compileSdk = "35"
 minSdk = "26"
 targetSdk = "35"
 jdk = "17"
+androidxCoreKtx = "1.13.1"
 
 # --- Compose BOM & Material3 (TBC-3) ---
 composeBom = "2024.09.00"
@@ -161,7 +162,9 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 
 # KSP (Kotlin Symbol Processing) - for Room
-ksp = { id = "com.google.devtools.ksp", version = "2.0.20-1.0.14" }
+# Version must match Kotlin version (see https://github.com/google/ksp/releases)
+# Commented out until Room is actually used - add when needed
+# ksp = { id = "com.google.devtools.ksp", version = "2.0.20-1.0.14" }
 
 # Version catalog convention
 version-catalog = { id = "org.gradle.version-catalog", version = "1.0.0" }

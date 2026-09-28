@@ -1,0 +1,17 @@
+<resources>
+    <!-- Base theme for Compose app - minimal XML theme, Compose handles actual theming -->
+    <style name="Theme.DroidRoute" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Required for Compose interop -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+    <!-- Splash theme for cold start -->
+    <style name="Theme.DroidRoute.Splash" parent="Theme.DroidRoute">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

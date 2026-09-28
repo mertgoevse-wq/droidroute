@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Graphite instrument panel (OKLCH-based, mapped to sRGB) -->
+    <color name="graphite_50">#F5F5F4</color>
+    <color name="graphite_100">#E7E5E4</color>
+    <color name="graphite_200">#D6D3D1</color>
+    <color name="graphite_300">#A8A29E</color>
+    <color name="graphite_400">#78716C</color>
+    <color name="graphite_500">#57534E</color>
+    <color name="graphite_600">#44403C</color>
+    <color name="graphite_700">#292524</color>
+    <color name="graphite_800">#1C1917</color>
+    <color name="graphite_900">#0C0A09</color>
+    <color name="graphite_950">#040303</color>
+
+    <!-- Brass accent (single accent per design system) -->
+    <color name="brass_50">#FFF8ED</color>
+    <color name="brass_100">#FFEFD3</color>
+    <color name="brass_200">#FFDDAC</color>
+    <color name="brass_300">#FFC878</color>
+    <color name="brass_400">#FFB040</color>
+    <color name="brass_500">#FF9900</color>
+    <color name="brass_600">#E08600</color>
+    <color name="brass_700">#B86D00</color>
+    <color name="brass_800">#905500</color>
+    <color name="brass_900">#6B3D00</color>
+    <color name="brass_950">#3D2000</color>
+
+    <!-- Semantic status colors -->
+    <color name="red_500">#EF4444</color>
+    <color name="red_600">#DC2626</color>
+    <color name="green_500">#22C55E</color>
+    <color name="green_600">#16A34A</color>
+    <color name="amber_500">#F59E0B</color>
+    <color name="amber_600">#D97706</color>
+    <color name="blue_500">#3B82F6</color>
+    <color name="blue_600">#2563EB</color>
+
+    <!-- Neutral -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+</resources>
