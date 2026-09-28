@@ -31,7 +31,7 @@ Updated in the same commit as every completed task. A task is ticked only when i
 
 | Task | Title | Commit |
 |---|---|---|
-| T-001 | Repository hygiene and baseline checks | pending |
+| T-001 | Repository hygiene and baseline checks | 6652136 |
 
 ## Tooling inventory
 
