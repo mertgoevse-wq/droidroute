@@ -4,3 +4,9 @@
 {"ts":"2026-09-28T21:57:13+00:00","task":"T-001","actor":"main","level":"info","action":"verify","target":"preflight","result":"pass","extra":{}}
 {"ts":"2026-09-28T21:57:30+00:00","task":"T-001","actor":"main","level":"info","action":"verify","target":"weekly-cleanup-dry-run","result":"pass","extra":{}}
 {"ts":"2026-09-28T21:57:54+00:00","task":"T-001","actor":"main","level":"info","action":"verify","target":"gitignore-patterns","result":"pass","extra":{}}
+{"ts":"2026-09-28T22:04:50+00:00","task":"T-002","actor":"main","level":"info","action":"write","target":"gradle/wrapper/gradle-wrapper.properties","result":"created","extra":{}}
+{"ts":"2026-09-28T22:04:55+00:00","task":"T-002","actor":"main","level":"info","action":"write","target":"gradle/libs.versions.toml","result":"created","extra":{}}
+{"ts":"2026-09-28T22:05:01+00:00","task":"T-002","actor":"main","level":"info","action":"write","target":"docs/toolchain.md","result":"created","extra":{}}
+{"ts":"2026-09-28T22:05:35+00:00","task":"T-002","actor":"verify","level":"info","action":"test","target":"java -version","result":"pass (documents JDK 17 install command)","extra":{}}
+{"ts":"2026-09-28T22:05:51+00:00","task":"T-002","actor":"verify","level":"info","action":"test","target":"grep -c '=' gradle/libs.versions.toml","result":"pass (95 entries)","extra":{}}
+{"ts":"2026-09-28T22:06:08+00:00","task":"T-002","actor":"verify","level":"info","action":"test","target":"python3 TOML parse","result":"pass","extra":{}}

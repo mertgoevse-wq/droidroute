@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-002 — Android toolchain and SDK versions`](../plan/phase-00-foundation/T-002-android-toolchain.md)
+**Resume here:** [`T-003 — Gradle project skeleton`](../plan/phase-00-foundation/T-003-gradle-project-skeleton.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-001 |
+| Depends on | T-002 |
 | Parallel-safe | yes |
-| Est. agent time | 20–30 min |
+| Est. agent time | 30–50 min |
 
 ## Why this one
 
-The Android toolchain (AGP 8.7, Kotlin 2.0, JDK 17, compile SDK 35, min SDK 26) must be pinned and provably present before any Gradle build runs. T-001 proved the scripts work; this task proves the build toolchain is real and recorded.
+The toolchain is pinned (T-002); now the actual Gradle project must exist so the next tasks can compile code. The skeleton includes the root `build.gradle.kts`, `settings.gradle.kts`, the app module, and the version catalog plugin.
 
 ## Before you start
 
@@ -27,8 +27,8 @@ Resolve this task's two role labels (`gradle-android` + `testing`) through [`han
 
 ## After it is done
 
-Update this file to point at `T-003`, tick T-002 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
+Update this file to point at `T-004`, tick T-003 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
 
 ```bash
-scripts/step-commit.sh "T-002: Android toolchain and SDK versions"
+scripts/step-commit.sh "T-003: Gradle project skeleton"
 ```
