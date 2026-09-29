@@ -1,6 +1,6 @@
 # Progress
 
-**Chain status:** in progress · **Tasks complete:** 9 / 208 · **Last commit:** T-009
+**Chain status:** in progress · **Tasks complete:** 10 / 208 · **Last commit:** T-010
 
 Updated in the same commit as every completed task. A task is ticked only when its acceptance criteria were verified and evidenced in `logs/tasks/`.
 
@@ -8,7 +8,7 @@ Updated in the same commit as every completed task. A task is ticked only when i
 
 | Phase | Tasks | Focus | Status |
 |---|---|---|---|
-| [00 — Foundation](../plan/phase-00-foundation/) | T-001 … T-010 | repo hygiene, toolchain, scaffold, CI smoke | ✅ 9/10 |
+| [00 — Foundation](../plan/phase-00-foundation/) | T-001 … T-010 | repo hygiene, toolchain, scaffold, CI smoke | ✅ 10/10 |
 | [01 — Core server](../plan/phase-01-core-server/) | T-011 … T-023 | foreground service, Ktor, port, bind modes, vault | ⬜ 0/13 |
 | [02 — Provider framework](../plan/phase-02-provider-framework/) | T-024 … T-036 | manifest registry, generic adapters, discovery, keys | ⬜ 0/13 |
 | [03 — Provider catalog](../plan/phase-03-provider-catalog/) | T-037 … T-054 | Tier 1 free gateways, Tier 2 majors, custom providers | ⬜ 0/18 |
@@ -39,7 +39,8 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | T-006 | Key vault (Keystore, AES-256-GCM) | d3c1b82 |
 | T-007 | Foreground service skeleton | 1d5cfeb |
 | T-008 | App-side log writer | 94221be |
-| T-009 | CI pipeline hardening | see git log |
+| T-009 | CI pipeline hardening | 281c9ee |
+| T-010 | Documentation baseline and link integrity | see git log |
 
 ## Tooling inventory
 
@@ -53,7 +54,7 @@ Per-component detail lives in [`status/components/`](components/).
 
 | Component | State |
 |---|---|
-| core-server | ⬜ not started |
+| core-server | 🔨 T-011 next (phase 00 done) |
 | provider-layer | ⬜ not started |
 | accounts-oauth | ⬜ not started |
 | protocols | ⬜ not started |

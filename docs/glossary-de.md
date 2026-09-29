@@ -74,3 +74,7 @@ Für den Besitzer — alle Fachwörter, die im Projekt vorkommen, in einfachen W
 | **Prompt-Injection** | Ein Angriff, bei dem fremder Text dem Modell heimlich Befehle gibt. |
 | **Guardrail** | Schutzregel, z.B. gegen Prompt-Injection oder dafür, dass Geheimnisse nicht nach außen gelangen. |
 | **Parität** | Gleichstand bei den Funktionen — hier: DroidRoute kann alles, was OmniRoute kann. |
+| **Vault (Schlüssel-Tresor)** | Verschüsselte Ablage für Anbieter-Schlüssel: AES-256-GCM, Zufalls-IV pro Datensatz, Schlüsselmaterial im Android Keystore. Einmal anzeigen (`revealOnce`), danach nur Maske. |
+| **Redactor (Schwärzer)** | Läuft vor jedem Log-Eintrag und ersetzt schlüsselförmige Werte (z.B. `sk-…`, `Authorization`-Header) durch `<redacted>` — identische Regeln in Shell und App, per Test gepinnt. |
+| **Quota-Ledger (Kontobuch)** | Zeitfenster-Buchführung pro Anbieter: wie viele Anfragen/Tokens im Fenster verbraucht sind. Grundlage für Rotation und Failover. |
+| **Routing-Alias** | Ein Name, der auf ein Anbieter-Modell zeigt (z.B. `auto/fast` → konkretes Modell). Ersetzbar, ohne die Anfragen zu ändern. |

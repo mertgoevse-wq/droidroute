@@ -1,0 +1,8 @@
+2026-09-29 T-010 Documentation baseline and link integrity:
+- Verification (verbatim):
+  $ python3 tools/generate_plan.py --check  ->  "plan matches the data"
+  $ python3 tools/check_links.py           ->  "all 4605 relative links resolve"
+- AGENTS.md §10: alle gelisteten Doku-Dateien existieren (check_links deckt relative Pfade ab).
+- Task-Bereiche: docs/12-omniroute-parity.md 'T-001…T-165 (every task)' korrigiert zu T-001…T-208 (Coverage 1..208 lueckenlos, Uebergangs-Range T-024…T-054 ueber Phase 02+03 ist korrekt).
+- Glossar ergaenzt (Begriffe aus T-005…T-009 Code, nicht erfunden): Vault, Redactor, Quota-Ledger, Routing-Alias.
+- Skript zur Bereichs-/Gap-Pruefung: ad-hoc ausgefuehrt (Ergebnis oben), nicht als dauerhaftes Tool eingecheckt — check_links + generate_plan --check sind die CI-Vertrag-Checks.

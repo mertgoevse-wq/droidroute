@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-010 — Docs baseline and linkcheck`](../plan/phase-00-foundation/T-010-docs-baseline-and-linkcheck.md)
+**Resume here:** [`T-011 — Ktor server bootstrap`](../plan/phase-01-core-server/T-011-ktor-server-bootstrap.md)
 
 | | |
 |---|---|
-| Phase | 00 — Foundation |
-| Depends on | T-001 |
+| Phase | 01 — Core server |
+| Depends on | T-007, T-003 |
 | Parallel-safe | yes |
-| Est. agent time | 30–50 min |
+| Est. agent time | 60–120 min |
 
 ## Why this one
 
-Neun von zehn Foundation-Tasks sind fertig; T-010 schließt Phase 00 ab (Linkcheck läuft bereits grün — 4605 Links). Danach startet Phase 01 (Core server).
+Phase 00 ist komplett (T-001…T-010 verifiziert). Jetzt mountet der erste Core-Server-Task den Ktor-Server in den Foreground-Service aus T-007.
 
 ## Before you start
 

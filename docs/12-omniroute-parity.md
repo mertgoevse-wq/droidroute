@@ -92,7 +92,7 @@ These are requirements from the interview that OmniRoute does not offer at all:
 | Keys stored hardware-encrypted, revealed once, then masked `first5••••last5` | Keystore vault and a dedicated key UX | T-006, T-099 |
 | Local models of any size, with honest RAM warnings instead of an artificial cap | llama.cpp via Termux, memory guard, curated catalogue | T-107…T-117 |
 | 135+ project files that let an agent rebuild/resume the whole product autonomously | 208-task plan across 18 phases, plus handbooks, bootstrap and status automation | `plan/`, `handbooks/`, `scripts/bootstrap.sh`, `KICKOFF.md` |
-| Minimum two skills per task, run in parallel via subagents | `handbooks/02`, `.claude/agents/`, `.claude/skills/` | T-001…T-165 (every task) |
+| Minimum two skills per task, run in parallel via subagents | `handbooks/02`, `.claude/agents/`, `.claude/skills/` | T-001…T-208 (every task) |
 | Every step logged, committed and pushed; any model can take over | logging standard, step commits, handover bundle, resume drills | T-127…T-135 |
 | Global + project discovery of plugins, MCP servers and skills | `scripts/discover_tooling.py`, `status/TOOLING.md` | T-166 |
 | Role labels in the plan resolve to installed skills/plugins/MCP servers, enforced by a checker | `handbooks/09-skill-resolution.md`, `tools/check_skills.py` | T-166 |
