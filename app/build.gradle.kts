@@ -3,8 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.20"
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.20"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.20"
-    // KSP for Room - requires Google Maven repo, add when needed
-    // id("com.google.devtools.ksp") version "2.0.20-1.0.14"
+    id("org.jetbrains.kotlin.kapt") version "2.0.20"
 }
 
 android {
@@ -84,14 +83,14 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
 
-    // Room - KSP commented out until Google Maven repo is configured
-    // implementation("androidx.room:room-runtime:2.6.1")
-    // implementation("androidx.room:room-ktx:2.6.1")
-    // ksp("androidx.room:room-compiler:2.6.1")
+    // Room
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
 
-    // DataStore
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
-    implementation("androidx.datastore:datastore-core:1.1.1")
+    // DataStore - temporary implementation using MutableStateFlow
+    // implementation("androidx.datastore:datastore-preferences-core:1.1.1")
+    // implementation("androidx.datastore:datastore-core-okio:1.1.1")
 
     // Ktor
     implementation("io.ktor:ktor-server-core:3.0.3")
