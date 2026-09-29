@@ -1,0 +1,154 @@
+# T-013 — Configurable port with collision handling
+
+## Resume context
+
+Task resumed after an interrupted session. `PortAllocator.kt` (untracked) and the
+DataStore dependency change in `app/build.gradle.kts` were already in the working
+tree; `PortSettingStore`, `SettingsDataStore` and both test files were written in
+this run. No implementation was hand-carried over without being re-verified — every
+acceptance criterion below was executed here.
+
+## Skills (2 workstreams, in parallel per AGENTS.md §4)
+
+| Workstream | Skill | Result |
+|---|---|---|
+| implement | `testing-setup` | testable seams: no Android types in the port rules, DataStore injected so persistence is provable as a plain JVM test |
+| verify | `droidroute-verification` | 38 tests written to falsify, not confirm; 3 real defects found (below) |
+
+## Pre-flight
+
+```
+$ python3 scripts/discover_tooling.py --check-fresh
+tooling inventory current (117 global skills, 6 project skills, 1 MCP servers)
+
+$ python3 tools/check_plan_consistency.py
+plan is consistent — 208 tasks in 18 phases, nothing contradictory found
+
+$ scripts/preflight-secrets.sh
+preflight: scanned 408 file(s).
+preflight: no secrets detected.
+```
+
+## Deliverables
+
+- `app/src/main/kotlin/com/droidroute/server/PortAllocator.kt` — range validation, real bind probe, next-free-port search, user-facing messages
+- `app/src/main/kotlin/com/droidroute/store/PortSettingStore.kt` — DataStore-backed port, validating and consent-preserving
+- `app/src/main/kotlin/com/droidroute/store/SettingsDataStore.kt` — the process-wide DataStore instance
+- `scripts/termux-setup.sh` — same port range enforced, guidance when the app's port differs
+
+## Verification (commands run verbatim from the task file)
+
+### 1. Tests
+
+```
+$ ./gradlew :app:testDebugUnitTest --tests '*PortAllocator*' --tests '*PortSettingStore*'
+BUILD SUCCESSFUL in 32s
+35 actionable tasks: 5 executed, 30 up-to-date
+```
+
+38 tests, 0 failures, 0 skipped (`app/build/test-results/testDebugUnitTest/*.xml`).
+Re-run with `--rerun-tasks` three times to rule out a one-off green:
+
+```
+--- run 1 --- BUILD SUCCESSFUL in 1m 45s
+--- run 2 --- BUILD SUCCESSFUL in 1m 44s
+--- run 3 --- BUILD SUCCESSFUL in 1m 58s
+```
+
+### 2. Default port constant
+
+```
+$ grep -n '8787' app/src/main/kotlin/com/droidroute/store/SettingsStore.kt
+36:    val serverPort: Flow<Int> = data.map { (it[StorePreferences.SERVER_PORT] as? Int) ?: 8787 }
+66:                    StorePreferences.SERVER_PORT to 8787,
+```
+
+### 3. Gates after the work
+
+```
+$ scripts/preflight-secrets.sh
+preflight: scanned 412 file(s).
+preflight: no secrets detected.
+
+$ python3 tools/check_design_slop.py
+design gate clean — 42 file(s) scanned
+```
+
+## Acceptance criteria
+
+### Setting 80 or 70000 is rejected with a message naming the valid range
+
+Observed passing. `port 80 is rejected with a message naming the valid range` and
+`port 70000 is rejected with a message naming the valid range`; plus
+`privileged and reserved ports are rejected, not silently clamped` (0, 1, 80, 443,
+1023, 65536, 70000, -1) and `the boundary ports are accepted` (1024, 8787, 65535).
+Neither value is stored, and a rejection leaves an earlier valid port untouched.
+
+### With a busy port the app suggests the next free one and the suggestion actually binds
+
+Observed passing. `the suggested port actually binds` does not ask the same probe
+twice — it opens a real `ServerSocket` on the suggested number and asserts
+`localPort` matches. `the suggestion is the first free port above the busy one`,
+`the search skips over ports that are held`, `a busy port is reported as busy and
+is not stored`, and `the suggested port is accepted on the owner's second tap`
+cover the rest.
+
+### The persisted port survives a process restart
+
+Observed passing. `the persisted port survives a process restart` writes a port,
+discards the store, rebuilds one over the same file, and reads it back.
+`a port written before a restart is still writable afterwards` covers two
+consecutive restarts. This criterion could not have been met by the previous
+in-memory `MutableStateFlow` implementation, which is why the DataStore
+dependency was enabled in this task.
+
+## Defects the verification workstream found
+
+Three of these were real and would have shipped as false confidence.
+
+1. **Test bug — the held socket was closed before the assertion.** `ServerSocket()
+   .use { holder -> ...; val busy = holder.localPort }` returns the port *and*
+   releases the socket, so the code under test probed a free port and the test
+   asserted the wrong thing. Two tests failed with a `ClassCastException`
+   (`Accepted` where `Busy` was expected) — a green-ish failure that would have
+   looked like a product bug. Fixed by holding the socket open across the whole
+   assertion. Lesson: a fixture that models "this port is busy" must outlive the
+   assertion that depends on it.
+
+2. **Real product constraint, found by the test — a second DataStore over the
+   same file throws while the first is alive.** `IllegalStateException: There are
+   multiple DataStores active for the same file`. A restart is therefore modelled
+   by cancelling the first scope *and joining it*; `cancel()` alone only requests
+   cancellation, and the file lock drops on an IO continuation afterwards. This is
+   why `SettingsDataStore` is a singleton keyed by the application context — the
+   production code has the same constraint, and the test now encodes it.
+
+3. **Test bug — hardcoded ports are not free ports.** `setPort(90211)` was
+   refused because 90211 was occupied on this host, and the test read the
+   resulting `8787` as a persistence failure. The store was right; the test was
+   asserting on a coincidence of the machine's port allocation. Fixed with a
+   `freePort()` helper. This one is worth remembering: a green test must not
+   depend on which ports happen to be free.
+
+A fourth finding was chased down and turned out not to be a defect: the diag
+harness confirmed DataStore writes hit the file before `edit` returns, so no
+flush-timing fix was needed in the product.
+
+## Notes on scope
+
+- `PortAllocator` deliberately holds no Android types, so the port rules run as
+  plain JVM tests on this ARM64 host where Robolectric cannot (D-010, same cause
+  as the accepted-risk entries in `status/ERRORS.md`).
+- `Preferences` has no null: an absent key is how "no message" is represented, so
+  an accepted write does `remove(MESSAGE_KEY)` rather than storing null.
+- `preferencesDataStoreFile` lives in the Android-only DataStore artifact; the
+  file path is built by hand instead, which keeps the dependency to the core one.
+- No settings UI exists yet (phase 07), so the validation errors are exposed as
+  `PortSettingStore.lastMessage` for that screen to render. Building the screen
+  here would have been out of scope.
+{"ts":"2026-09-29T21:37:02+00:00","task":"T-013","actor":"main","level":"info","action":"implement","target":"PortAllocator + PortSettingStore + SettingsDataStore","result":"ok","extra":{}}
+{"ts":"2026-09-29T21:37:02+00:00","task":"T-013","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*PortAllocator*' --tests '*PortSettingStore*'","result":"pass 38 tests 0 failures","extra":{}}
+{"ts":"2026-09-29T21:37:03+00:00","task":"T-013","actor":"verify","level":"info","action":"test","target":"rerun x3 --rerun-tasks","result":"pass 3/3 stable","extra":{}}
+{"ts":"2026-09-29T21:37:03+00:00","task":"T-013","actor":"verify","level":"info","action":"verify","target":"grep -n '8787' SettingsStore.kt","result":"pass 2 matches","extra":{}}
+{"ts":"2026-09-29T21:37:04+00:00","task":"T-013","actor":"verify","level":"info","action":"shell","target":"termux-setup.sh --port 80|70000|abc","result":"pass all rejected with range message","extra":{}}
+{"ts":"2026-09-29T21:37:04+00:00","task":"T-013","actor":"verify","level":"info","action":"gate","target":"preflight-secrets + check_design_slop","result":"clean","extra":{}}

@@ -42,7 +42,8 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | T-009 | CI pipeline hardening | 281c9ee |
 | T-010 | Documentation baseline and link integrity | see git log |
 | T-011 | Ktor server bootstrap | c2ea716 |
-| T-012 | Service ↔ server wiring and lifecycle states | this commit |
+| T-012 | Service ↔ server wiring and lifecycle states | b336b57 |
+| T-013 | Configurable port with collision handling | this commit |
 
 ## Tooling inventory
 
@@ -56,7 +57,7 @@ Per-component detail lives in [`status/components/`](components/).
 
 | Component | State |
 |---|---|
-| core-server | 🔨 T-013 next (Service startet den echten Server; Zustandsmaschine verifiziert) |
+| core-server | 🔨 T-014 next (Port konfigurierbar, validiert, persistent; Kollisionsvorschlag bindet) |
 | provider-layer | ⬜ not started |
 | accounts-oauth | ⬜ not started |
 | protocols | ⬜ not started |

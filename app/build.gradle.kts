@@ -155,9 +155,11 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     kapt("androidx.room:room-compiler:2.6.1")
 
-    // DataStore - temporary implementation using MutableStateFlow
-    // implementation("androidx.datastore:datastore-preferences-core:1.1.1")
-    // implementation("androidx.datastore:datastore-core-okio:1.1.1")
+    // DataStore - real on-disk persistence for scalar settings (T-013).
+    // The in-memory MutableStateFlow in SettingsStore could not satisfy
+    // "the persisted port survives a process restart".
+    implementation("androidx.datastore:datastore-preferences-core:1.1.1")
+    implementation("androidx.datastore:datastore-core-okio:1.1.1")
 
     // Ktor
     implementation("io.ktor:ktor-server-core:3.0.3")

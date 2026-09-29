@@ -38,3 +38,9 @@
 {"ts":"2026-09-29T20:52:58+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"python3 tools/check_plan_consistency.py","result":"pass: plan is consistent","extra":{}}
 {"ts":"2026-09-29T20:52:59+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"scripts/preflight-secrets.sh","result":"pass: no secrets detected","extra":{}}
 {"ts":"2026-09-29T20:52:59+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"python3 tools/check_design_slop.py","result":"pass: design gate clean, 39 files","extra":{}}
+{"ts":"2026-09-29T21:37:02+00:00","task":"T-013","actor":"main","level":"info","action":"implement","target":"PortAllocator + PortSettingStore + SettingsDataStore","result":"ok","extra":{}}
+{"ts":"2026-09-29T21:37:02+00:00","task":"T-013","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*PortAllocator*' --tests '*PortSettingStore*'","result":"pass 38 tests 0 failures","extra":{}}
+{"ts":"2026-09-29T21:37:03+00:00","task":"T-013","actor":"verify","level":"info","action":"test","target":"rerun x3 --rerun-tasks","result":"pass 3/3 stable","extra":{}}
+{"ts":"2026-09-29T21:37:03+00:00","task":"T-013","actor":"verify","level":"info","action":"verify","target":"grep -n '8787' SettingsStore.kt","result":"pass 2 matches","extra":{}}
+{"ts":"2026-09-29T21:37:04+00:00","task":"T-013","actor":"verify","level":"info","action":"shell","target":"termux-setup.sh --port 80|70000|abc","result":"pass all rejected with range message","extra":{}}
+{"ts":"2026-09-29T21:37:04+00:00","task":"T-013","actor":"verify","level":"info","action":"gate","target":"preflight-secrets + check_design_slop","result":"clean","extra":{}}

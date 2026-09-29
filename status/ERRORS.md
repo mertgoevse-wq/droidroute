@@ -72,12 +72,15 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - lesson: Dateien zum Scopen eines Commits nicht aus dem Arbeitsverzeichnis verschieben. Stattdessen gezielt `git add <pfad>` verwenden und `step-commit.sh` nur für den Commit-Teil nutzen, oder den untracked/unwanted Pfad per `.gitignore` ausblenden.
 - evidence: `git show --stat 6f7f300`, `git show --stat b05901d`
 
-### 2026-09-29 — Media-Bridge: Bildgenerierung durch Upstream-Quota blockiert
+### 2026-09-29 — Media-Bridge: Bildgenerierung durch Upstream blockiert (Quota, danach OmniRoute weg)
 - status: open
 - task: chain
-- symptom: `generate_image` -> HTTP 429 `rate_limit_error`: "You have exhausted your capacity on this model. Your quota will reset after 1h39m45s." Modell `antigravity/gemini-3.1-flash-image` (Nano Banana 2). Reproduziert am 2026-09-29T20:31Z mit einem Test-Generate.
-- cause: Upstream-Quota bei OmniRoute/Antigravity, nicht im Projekt und nicht durch Konfiguration behebbar. Die Bridge selbst ist gesund: `check_media_capabilities` meldet `omniroute_status: connected`, `image_generation.supported: true`, `android_gallery_sync: true`.
-- action: Keine Platzhalter- oder Fake-Bilder erzeugt und keine Stockbilder als Ersatz eingebunden. Bridge-Zugriff als `tools/mcp_bridge.py` (stdio-MCP-Client) verfügbar, damit die Generierung nach Ablauf der Quota ohne weitere Einrichtung erneut laufen kann. Die Plan-Kette läuft währenddessen weiter (T-012 abgeschlossen), weil Bildgenerierung kein Blocker für Code-Tasks ist.
+- symptom: Zwei gestaffelte Fehler am selben Tag.
+  1. 20:31Z: `generate_image` -> HTTP 429 `rate_limit_error`: "You have exhausted your capacity on this model. Your quota will reset after 1h39m45s." Modell `antigravity/gemini-3.1-flash-image` (Nano Banana 2).
+  2. 21:0xZ: `generate_image` -> `fetch failed`; und `check_media_capabilities` meldet jetzt `omniroute_status: unreachable`, `image_generation.supported: false`. `curl http://localhost:20128/` -> `http_code=000`. Zu Sessionbeginn (20:1xZ) war derselbe Aufruf noch `connected` / `supported: true`.
+- cause: (1) Upstream-Quota bei OmniRoute/Antigravity, nicht im Projekt und nicht per Konfiguration behebbar. (2) Danach lief der OmniRoute-Dienst auf Port 20128 nicht mehr — vermutlich beendet oder neu gestartet; aus der proot-Sitzung lässt sich das nicht unterscheiden und nicht beheben. Beides liegt ausserhalb dieses Repositories.
+- action: Keine Platzhalter-, Fake- oder Stockbilder erzeugt und keine erfundenen Bildreferenzen in die README geschrieben. Bridge-Zugriff bleibt als `tools/mcp_bridge.py` (stdio-MCP-Client) verfügbar. Die Plan-Kette läuft weiter (T-012 abgeschlossen), weil Bildgenerierung kein Blocker für Code-Tasks ist.
+- retry: Vor jedem Bildversuch `python3 tools/mcp_bridge.py call check_media_capabilities '{}'` laufen lassen und auf `omniroute_status: connected` **und** `image_generation.supported: true` pruefen. Erst danach `generate_image` aufrufen. Ein erfolgreicher Status-Check allein genügt nicht — die 429 kam bei connected/supported zustande.
 - evidence: `logs/chain.log`; `/tmp/quota_probe.log`; `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`
 
 ## Resolved
