@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-007 — Foreground service skeleton`](../plan/phase-00-foundation/T-007-foreground-service-skeleton.md)
+**Resume here:** [`T-008 — App logging writer`](../plan/phase-00-foundation/T-008-app-logging-writer.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-003 |
+| Depends on | T-004 |
 | Parallel-safe | yes |
-| Est. agent time | 40–80 min |
+| Est. agent time | 40–60 min |
 
 ## Why this one
 
-Storage and vault exist (T-005, T-006); now the service shell that will host the Ktor server is next. No server logic yet — startForeground with dataSync type, notification, START_STICKY, clean stop path.
+The service shell exists (T-007); the structured JSON-lines logging the whole chain depends on is next (LoggingTypes.kt aus T-004 ist der Vertrag).
 
 ## Before you start
 

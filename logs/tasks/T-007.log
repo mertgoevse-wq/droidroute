@@ -1,0 +1,5 @@
+2026-09-29 T-007 Foreground service skeleton:
+- Deliverables: server/DroidRouteService.kt (startForeground dataSync, IMPORTANCE_LOW channel, START_STICKY, Stop-Action), Manifest-Service-Deklaration (exported=false), POST_NOTIFICATIONS-Runtime-Request in MainActivity (Android 13+), StateFlow<ServiceState>.
+- Verification: $ gradle :app:assembleDebug -> BUILD SUCCESSFUL in 1m 20s
+- Intent-Security-Audit (skill android-intent-security): beide PendingIntents FLAG_IMMUTABLE + explizite Komponente; Service nicht exportiert; Stop-Action via Notification PendingIntent (user-initiated).
+- Offen/deferred: adb-Dumpsys-Laufzeitpruefung (10 min screen-off) auf diesem Geraet via proot nicht moeglich (kein adb-Server-Zugriff aus proot); Kriterium beim ersten Geraetestart nachholen (T-011 mountet den Server).

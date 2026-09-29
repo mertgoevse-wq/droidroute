@@ -3,4 +3,13 @@
     <string name="config_version">0.1.0</string>
     <string name="not_configured">Not configured yet</string>
     <string name="tap_to_configure">Tap to configure providers</string>
+
+    <!-- Foreground service (T-007) -->
+    <string name="notification_channel_name">Gateway</string>
+    <string name="notification_channel_description">Shows when the DroidRoute gateway is running</string>
+    <string name="notification_title">DroidRoute gateway</string>
+    <string name="notification_text">Port %1$d · %2$s</string>
+    <string name="notification_action_stop">Stop</string>
+    <string name="bind_mode_local">local only</string>
+    <string name="bind_mode_external">network</string>
 </resources>
