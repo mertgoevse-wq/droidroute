@@ -8,7 +8,10 @@ The server is a plain stdio MCP server, so it can be spoken to directly.
 Usage:
     python3 tools/mcp_bridge.py list
     python3 tools/mcp_bridge.py call check_media_capabilities '{}'
-    python3 tools/mcp_bridge.py call generate_image '{"prompt": "...", "filename": "x"}'
+    python3 tools/mcp_bridge.py call generate_image '{"prompt": "...", "filename": "x"}' [--timeout 300]
+
+Image generation routinely takes well over a minute, so `call` defaults to a
+generous timeout; pass `--timeout` for a shorter probe.
 
 Protocol: newline-delimited JSON-RPC 2.0 (MCP stdio transport).
 No credential is ever read, printed or written by this script; the server
@@ -130,11 +133,18 @@ class Bridge:
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
+    argv = sys.argv[1:]
+    if not argv:
         print(__doc__)
         return 2
-    cmd = sys.argv[1]
-    b = Bridge()
+    cmd = argv[0]
+    rest = argv[1:]
+    timeout = 300.0
+    if "--timeout" in rest:
+        i = rest.index("--timeout")
+        timeout = float(rest[i + 1])
+        del rest[i : i + 2]
+    b = Bridge(timeout=timeout)
     try:
         if cmd == "list":
             for t in b.tools():
@@ -144,8 +154,8 @@ def main() -> int:
                 if desc:
                     print(f"    {desc[0][:150]}")
         elif cmd == "call":
-            name = sys.argv[2]
-            args = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
+            name = rest[0]
+            args = json.loads(rest[1]) if len(rest) > 1 else {}
             res = b.call(name, args)
             if res.get("error"):
                 print("ERROR:", json.dumps(res["error"], indent=2)[:2000])

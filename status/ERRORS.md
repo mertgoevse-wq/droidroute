@@ -36,6 +36,15 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - action: T-011 verifiziert und committet; Startbedingungen erneut grün.
 - evidence: `logs/tasks/T-011.log` (2026-09-29T20:03Z, 6 Tests / 0 Fehler); Startprüfungen in `logs/daily/2026-09-29.log`
 
+### 2026-09-29 — README zwischenzeitlich aus einem Commit entfernt (Beimfehler, korrigiert)
+- status: resolved
+- task: tooling
+- symptom: Commit `6f7f300` ("tooling: drive the global media bridge…") enthält `delete mode 100644 README.md` — die README fehlte für genau einen Commit auf `main`.
+- cause: `scripts/step-commit.sh` staged mit `git add -A` immer den gesamten Baum. Um die Tooling-Änderung vom README-Commit zu trennen, wurde `README.md` vor dem Aufruf temporär aus dem Arbeitsverzeichnis verschoben — was Git korrekt als Löschung interpretierte. Der Fehler lag in der Trennmethode, nicht im Skript.
+- action: README im unmittelbar folgenden Commit `b05901d` wiederhergestellt und gepusht; `git cat-file -p HEAD:README.md` verifiziert (165 Zeilen). Keine History umgeschrieben, nicht force-gepusht — die Regel "History ist das Übergabemechanismus" hat Vorrang vor einem sauberen Verlauf.
+- lesson: Dateien zum Scopen eines Commits nicht aus dem Arbeitsverzeichnis verschieben. Stattdessen gezielt `git add <pfad>` verwenden und `step-commit.sh` nur für den Commit-Teil nutzen, oder den untracked/unwanted Pfad per `.gitignore` ausblenden.
+- evidence: `git show --stat 6f7f300`, `git show --stat b05901d`
+
 ### 2026-09-29 — Media-Bridge: Bildgenerierung durch Upstream-Quota blockiert
 - status: open
 - task: chain

@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/assets/hero.png" alt="DroidRoute — your phone is the gateway. Every model, one endpoint." width="100%">
+<img src="docs/assets/header.svg" alt="The Signalweg: one request line entering the DroidRoute switch and fanning out to five provider endpoints, each with its own health lamp" width="100%">
 
 # DroidRoute
+
+<img src="docs/assets/mark.svg" alt="" width="56" height="56">
 
 **Your phone is the gateway. Every model, one endpoint.**
 
@@ -86,6 +88,8 @@ The interface is specified, not improvised — see [`docs/14-design-system.md`](
 It is a **working instrument panel at night**: dark bakelite, engraved hairline labels, brass terminals, real signal-lamp colours. Depth comes from **borders only**. There is no glass, no glow, no gradient hero and no frosted panel anywhere in the product, because those are the visual shorthand of every generated dashboard and this one is trying not to be one.
 
 Its signature element is the **Signalweg** — a live signal path showing the client line, the DroidRoute switch and the provider lines, with a lamp per endpoint whose colour is the real health state. On failure the marker stops *at the hop that failed*. The routing **is** the identity; there is no logo doing that job.
+
+The header and mark above are that same Signalweg, hand-authored as SVG in the project's own tokens — a hollow lamp means *unknown*, because the design system forbids hiding a gap behind a neutral colour. They are drawn, not generated, so they stay exact at any size and diff cleanly in review. Photographic and illustrative assets go through [`tools/generate_readme_assets.py`](tools/generate_readme_assets.py), which drives the global media bridge and refuses to substitute a stock image when a generation fails.
 
 ## Quick start
 

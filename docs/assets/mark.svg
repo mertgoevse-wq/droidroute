@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DroidRoute mark">
+  <title>DroidRoute</title>
+  <!--
+    The mark is the product's function, not a logo: one request line in,
+    a switch, several provider lines out (docs/14-design-system.md §4.2).
+    Colours are the design tokens from app/.../ui/theme/Tokens.kt.
+  -->
+  <g fill="none" stroke-linecap="square">
+    <!-- client line, entering from the left -->
+    <path d="M2 32 H22" stroke="#78716C" stroke-width="3"/>
+    <!-- the switch: a square relay, drawn as an engraved panel element -->
+    <rect x="22" y="22" width="20" height="20" fill="none" stroke="#A8A29E" stroke-width="3"/>
+    <!-- provider lines leaving the switch -->
+    <path d="M42 32 H56" stroke="#FF9900" stroke-width="3"/>
+    <path d="M42 32 C50 32 50 14 56 14" stroke="#78716C" stroke-width="3"/>
+    <path d="M42 32 C50 32 50 50 56 50" stroke="#78716C" stroke-width="3"/>
+  </g>
+  <!-- signal lamps: the real health verdict, one per endpoint -->
+  <circle cx="59" cy="32" r="3.5" fill="#FF9900"/>
+  <circle cx="59" cy="14" r="2.5" fill="#57534E"/>
+  <circle cx="59" cy="50" r="2.5" fill="#57534E"/>
+</svg>

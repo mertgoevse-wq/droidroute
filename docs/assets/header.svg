@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="The DroidRoute Signalweg: one request line entering a switch and fanning out to five provider endpoints, each with its own health lamp">
+  <title>The Signalweg — the request path is visible</title>
+  <!--
+    Hand-authored. Not generated. Geometry, colours and lamp semantics follow
+    docs/14-design-system.md: §4.2 the Signalweg is the signature element, §4.3
+    a gradient/glass hero is a rejected default, §5.2 depth is borders only.
+    A hollow lamp means "unknown" — §4.2 forbids hiding a gap behind a
+    neutral colour.
+  -->
+
+  <rect width="1200" height="400" fill="#0C0A09"/>
+
+  <!-- engraved panel grid, hairline -->
+  <g stroke="#1C1917" stroke-width="1">
+    <path d="M0 100 H1200 M0 200 H1200 M0 300 H1200"/>
+    <path d="M200 0 V400 M400 0 V400 M600 0 V400 M800 0 V400 M1000 0 V400"/>
+  </g>
+
+  <g fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <!-- the client line -->
+    <path d="M80 200 H380" stroke="#78716C" stroke-width="3"/>
+
+    <!-- the request in flight: a marker on the path, not decoration -->
+    <rect x="286" y="189" width="22" height="22" fill="#FF9900" stroke="none"/>
+
+    <!-- the DroidRoute switch -->
+    <rect x="380" y="178" width="40" height="44" stroke="#A8A29E" stroke-width="3"/>
+    <path d="M380 200 H420" stroke="#A8A29E" stroke-width="3"/>
+
+    <!-- five provider lines, orthogonal with radiused corners -->
+    <g stroke-width="2.5">
+      <path d="M420 200 H590 A30 30 0 0 0 620 170 V80 H1000"  stroke="#57534E"/>
+      <path d="M420 200 H650 A30 30 0 0 0 680 170 V140 H1000" stroke="#22C55E"/>
+      <path d="M420 200 H1000" stroke="#FF9900" stroke-width="3.5"/>
+      <path d="M420 200 H650 A30 30 0 0 1 680 230 V260 H1000" stroke="#EF4444"/>
+      <path d="M420 200 H590 A30 30 0 0 1 620 230 V320 H1000" stroke="#57534E"/>
+    </g>
+  </g>
+
+  <!-- endpoint lamps: the real health verdict, one per provider -->
+  <circle cx="1000" cy="80"  r="7" fill="none" stroke="#78716C" stroke-width="2.5"/>
+  <circle cx="1000" cy="140" r="7" fill="#22C55E"/>
+  <circle cx="1000" cy="200" r="8" fill="#FF9900"/>
+  <circle cx="1000" cy="260" r="7" fill="#EF4444"/>
+  <circle cx="1000" cy="320" r="7" fill="none" stroke="#78716C" stroke-width="2.5"/>
+
+  <!-- hairline baseline, the only "depth" in the composition -->
+  <path d="M80 352 H1120" stroke="#1C1917" stroke-width="1"/>
+</svg>
