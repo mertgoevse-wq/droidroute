@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/brass_500" />
+    <!-- Dark bakelite panel, not a brass disc: the icon is an engraved
+         instrument mark, and a full-bleed accent fill washed out the
+         graphite strokes (docs/14-design-system.md §4.1, §5.1). -->
+    <background android:drawable="@color/graphite_900" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

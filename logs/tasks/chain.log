@@ -5,3 +5,4 @@
 {"ts":"2026-09-29T20:11:14+00:00","task":"chain","actor":"main","level":"error","action":"media","target":"generate_image (README hero)","result":"fail: HTTP 429 rate_limit_exceeded, quota resets in ~2h11m; logged as open error, no placeholder image substituted","extra":{}}
 {"ts":"2026-09-29T20:11:15+00:00","task":"chain","actor":"verify","level":"info","action":"docs","target":"python3 tools/check_links.py","result":"pass: all 4606 relative links resolve","dur_ms":30000,"extra":{}}
 {"ts":"2026-09-29T20:11:15+00:00","task":"chain","actor":"verify","level":"info","action":"docs","target":"python3 tools/check_design_slop.py","result":"pass: design gate clean, 38 files","dur_ms":20000,"extra":{}}
+{"ts":"2026-09-29T20:34:53+00:00","task":"chain","actor":"main","level":"info","action":"write","target":"ic_launcher_foreground.xml + ic_launcher_monochrome.xml","result":"Signalweg mark replaces generic clock glyph","extra":{}}

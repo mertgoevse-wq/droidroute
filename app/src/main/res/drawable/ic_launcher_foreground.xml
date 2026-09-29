@@ -1,13 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The launcher mark is the Signalweg (docs/14-design-system.md §4.2): one
+    client line in, the DroidRoute switch, three provider lines out with a lamp
+    each. The previous icon was a filled circle with a clock hand — the generic
+    Android glyph, which is finding D6 in the design system: interchangeable
+    with any app and saying nothing about what DroidRoute does.
+
+    Geometry stays inside the 66dp safe circle (radius 33 about the 54,54
+    centre), so no launcher mask can clip a lamp.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- client line, entering from the left -->
     <path
-        android:fillColor="#FF9900"
-        android:pathData="M54,14A40,40 0 1,1 54,94A40,40 0 1,1 54,14Z" />
+        android:pathData="M24,54 L38,54"
+        android:strokeColor="@color/graphite_300"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+
+    <!-- the DroidRoute switch: an engraved square relay, no fill -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,28V54L74,64" />
+        android:pathData="M38,38 L70,38 L70,70 L38,70 Z"
+        android:strokeColor="@color/graphite_300"
+        android:strokeWidth="4"
+        android:strokeLineJoin="miter" />
+
+    <!-- the active provider line, carrying the request -->
+    <path
+        android:pathData="M70,54 L80,54"
+        android:strokeColor="@color/brass_500"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="butt" />
+
+    <!-- the two idle provider lines -->
+    <path
+        android:pathData="M70,54 C76,54 76,42 80,42"
+        android:strokeColor="@color/graphite_500"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M70,54 C76,54 76,66 80,66"
+        android:strokeColor="@color/graphite_500"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+
+    <!-- signal lamps: the real health verdict, one per endpoint -->
+    <path
+        android:fillColor="@color/brass_500"
+        android:pathData="M80,50.5 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z" />
+    <path
+        android:fillColor="@color/graphite_500"
+        android:pathData="M77.5,42 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z" />
+    <path
+        android:fillColor="@color/graphite_500"
+        android:pathData="M77.5,66 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z" />
 </vector>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Themed-icon (Android 13+) variant of the Signalweg mark. The system tints
+    this with the user's palette, so it is drawn as a single flat silhouette:
+    no brass, no separate lamps, no depth. Same geometry as
+    ic_launcher_foreground.xml so the two never disagree.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108"
+    android:tint="#FFFFFF">
+
+    <path
+        android:pathData="M24,54 L38,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M38,38 L70,38 L70,70 L38,70 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineJoin="miter" />
+    <path
+        android:pathData="M70,54 L80,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M70,54 C76,54 76,42 80,42"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M70,54 C76,54 76,66 80,66"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M80,50.5 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M77.5,42 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M77.5,66 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z" />
+</vector>
