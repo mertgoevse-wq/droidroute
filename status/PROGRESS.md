@@ -34,7 +34,7 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | T-001 | Repository hygiene and baseline checks | 6652136 |
 | T-002 | Android toolchain and build prerequisites | ca159b6 |
 | T-003 | Gradle project skeleton | a7a6b62 |
-| T-004 | Package structure and module boundaries | pending |
+| T-004 | Package structure and module boundaries | f8754a2 |
 
 ## Tooling inventory
 
