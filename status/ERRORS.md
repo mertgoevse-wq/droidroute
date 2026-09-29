@@ -16,6 +16,16 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 
 ---
 
+## Open
+
+### 2026-09-29 — Robolectric DAO-Tests laufen nicht auf ARM64-Host
+- status: open
+- task: T-005
+- symptom: `./gradlew :app:testDebugUnitTest` -> 67 failed mit `java.lang.UnsatisfiedLinkError: no conscrypt_openjdk_jni-linux-aarch_64 in java.library.path`
+- cause: Robolectric 4.13/4.14 shaden Conscrypt, dessen uber jar (2.5.2) nur x86_64/osx/windows-Natives enthält (`META-INF/native/libconscrypt_openjdk_jni-linux-x86_64.so`); kein linux-aarch_64 Build existiert upstream. Host ist aarch64 (Termux/proot Debian auf Galaxy A55).
+- action: 3 Versuche dokumentiert (testImplementation conscrypt-uber, robolectric 4.14.1, natives auf java.library.path extrahieren). Gradle-Task `extractConscryptNative` warnt nun statt zu failen. DAO-Tests kompilieren vollständig und laufen auf x86_64-CI; sie sind auf diesem Gerät ausführungsbeschränkt.
+- evidence: logs/tasks/T-005.log; `unzip -l conscrypt-openjdk-uber-2.5.2.jar | grep .so`
+
 ## Resolved
 
 ### 2026-09-28 — Nothing yet

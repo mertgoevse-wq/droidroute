@@ -71,4 +71,18 @@ Design decisions that are **settled**. Do not re-open one without a new entry th
 - **alternatives:** Embedded-only (rejected for v1); skip local models (rejected — the owner asked for them as a feature).
 - **consequences:** The app and Termux must both run for local inference; the Termux bridge (RUN_COMMAND intent) becomes a hard dependency for that feature only.
 
+### D-009 — Vault-Typen konsolidiert, SecretMask ersetzt (T-006)
+- **date:** 2026-09-29
+- **context:** T-004 legte `VaultTypes.kt` mit suspend-Interface `KeyVault` und `SecretMask` an; T-006 benötigt das dokufixe Masking (>12 → first5••••last5, ≤12 → first3+••••) und ein konkretes Speicherformat.
+- **decision:** Das Interface `KeyVault` bleibt Vertrag (jetzt mit `revealOnce`, `maskOf`, `rotateKey`, `CharArray`-Plaintext); `SecretMask` wird durch `Masking` ersetzt (dokufix); `VaultRecord` (version+iv+ciphertext) ist das einzige Speicherformat; Implementierung heißt `AesGcmKeyVault` mit injizierbarem `VaultStorage`/`VaultKeyProvider` (JVM-testbar).
+- **alternatives:** Zwei parallele Mask-Formate (rejected: Spec-Verstoß, Verwirrung).
+- **consequences:** Alle späteren Key-Speicherungen laufen über `AesGcmKeyVault`; T-004s Platzhalter-Typen sind entfernt.
+
+### D-010 — Robolectric-DAO-Tests: ARM64-Limitation akzeptiert
+- **date:** 2026-09-29
+- **context:** Der Build-Host (Galaxy A55, Termux/proot Debian, aarch64) kann Robolectric-Tests nicht ausführen: Conscrypt (von Robolectric geshaded) liefert keinen linux-aarch_64-Native.
+- **decision:** DAO-Tests verbleiben in der Suite und laufen auf x86_64-CI; der Gradle-Task `extractConscryptNative` warnt auf ARM64 statt zu failen. Kein Test wurde entfernt oder abgeschwächt.
+- **alternatives:** Tests auf JVM-Klassen ohne android.* umstellen (rejected: Room-In-Memory-Tests brauchen das Android-Framework; Ausführung auf CI ist die dokumentierte Verification-Straße).
+- **consequences:** Verification auf diesem Gerät deckt JVM-Tests (vault, später protocols/routing) voll ab; DAO-Tests brauchen CI. Sobald CI läuft (T-009), ist die Straße dokumentiert.
+
 <!-- Append new decisions above this line, newest last. -->

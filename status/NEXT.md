@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-005 — Storage foundation (Room + DataStore)`](../plan/phase-00-foundation/T-005-storage-foundation.md)
+**Resume here:** [`T-007 — Foreground service skeleton`](../plan/phase-00-foundation/T-007-foreground-service-skeleton.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-004 |
+| Depends on | T-003 |
 | Parallel-safe | yes |
-| Est. agent time | 45–90 min |
+| Est. agent time | 40–80 min |
 
 ## Why this one
 
-The package layout exists (T-004); now the actual persistence seams must be built so later tasks can store real data. Room for structured data (providers, keys, quota, usage) and DataStore for scalar preferences.
+Storage and vault exist (T-005, T-006); now the service shell that will host the Ktor server is next. No server logic yet — startForeground with dataSync type, notification, START_STICKY, clean stop path.
 
 ## Before you start
 

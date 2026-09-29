@@ -1,0 +1,5 @@
+2026-09-29 Nacharbeit (Sitzung 2):
+- Befund: 7 DAO-Testdateien (KeyDaoTest, ProviderDaoTest, QuotaLedgerDaoTest, RoutingAliasDaoTest, UsageRecordDaoTest, SettingsStoreTest, CascadeDeleteTest) lagen ungetrackt und konnten nicht kompilieren: androidx.test/Robolectric fehlten in testImplementation; Konstruktoren nicht an Entities angepasst.
+- Fix: testImplementation androidx.test:core:1.6.1 + robolectric:4.14.1; testOptions.unitTests.isIncludeAndroidResources; Konstruktoraufrufe auf benannte Argumente umgestellt; RobolectricTestRunner + @Config(sdk=[34]) ergänzt; .kotlin/ in .gitignore.
+- Evidence: ./gradlew :app:testDebugUnitTest -> "80 tests completed, 67 failed" (67 = alle Robolectric-DAO-Tests, ARM64-nativ nicht verfügbar, siehe ERRORS.md)
+- Kompilierung der gesamten Test-Suite: OK (keine e:-Fehler)

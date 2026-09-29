@@ -1,0 +1,10 @@
+2026-09-29 T-006 Key Vault (AES-256-GCM):
+- Deliverables: vault/KeyVault.kt (AesGcmKeyVault, per-record IV, revealOnce, tamper detection), vault/Masking.kt (dokufixes Format: >12 -> first5••••last5, <=12 -> first3+••••), vault/VaultStorage.kt (FileVaultStorage, atomic rename), vault/VaultKeyProvider.kt (AndroidKeystoreKeyProvider, setUserAuthenticationRequired(false)), VaultTypes.kt konsolidiert (T-004-Interface bleibt Vertrag, SecretMask ersetzt).
+- Tests: KeyVaultTest (Round-trip, IV-Zufall, Tamper->VaultCorruptionException, reveal-once inkl. restored, delete, canary, clearPlaintext), MaskingTest (5 Tests).
+- Evidence (Verification-Verbatim):
+  $ ./gradlew :app:testDebugUnitTest --tests 'com.droidroute.vault.KeyVaultTest' --tests 'com.droidroute.vault.MaskingTest'
+  BUILD SUCCESSFUL in 12s
+  TEST-com.droidroute.vault.KeyVaultTest.xml: tests="8" failures="0" errors="0"
+  TEST-com.droidroute.vault.MaskingTest.xml:  tests="5" failures="0" errors="0"
+- Canarien-Regel: geprüft (canaryNeverAppearsInAnyVaultEvent bestanden).
+- Hinweis: ./gradlew-Wrapper evalt --tests-Argumente fehlerhaft auf diesem Host; direkter Aufruf der Distribution (gradle-8.10.2/bin/gradle) genutzt. Wrapper-Fix als Follow-up notiert.
