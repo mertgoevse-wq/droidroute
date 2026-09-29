@@ -1,0 +1,12 @@
+2026-09-29 T-008 App-side log writer:
+- Deliverables: logging/LogRecord.kt (manuelle Serialisierung in Shell-Feldordnung, LogLevel mit wire-Namen), logging/LogWriter.kt (Channel-basiert, Single-Writer-Coroutine, Flush via FIFO-Sync-Ack), logging/Redactor.kt (spiegelt scripts/log-step.sh sed-Regeln 1:1), LoggingTypes.kt (T-004-Scaffold) entfernt und konsolidiert.
+- Verification (verbatim):
+  $ gradle :app:testDebugUnitTest --tests 'com.droidroute.logging.LogWriterTest' --tests 'com.droidroute.logging.RedactorTest'
+  BUILD SUCCESSFUL in 25s
+  LogWriterTest: tests="6" failures="0" errors="0"
+  RedactorTest:  tests="6" failures="0" errors="0"
+- Kriterien: Shell-Konformitaet (Schluesselreihenfolge + Wertformen vs Goldenrecord) PASS; gepflanzter Key in keinem Feld PASS; nicht-blockierende Writes (1000 Enqueues < 250us/call, nach Warmup) PASS.
+- Befund waehrend der Verifikation: Shell-sed und App-Redactor erzeugen bei Regel-Ueberlappung (sk-Form innerhalb Authorization-Header) beide das Artefakt 'sk-abcdef12<r<redacted>' — Identitaet der Regel-Semantik bestaetigt; Kriterium ist: Vollwert ueberlebt nie (getestet).
+- Compiler-Bug umgangen: Kotlin 2.0.20 FIR 'Source classes should be created separately' triegt bei @Serializable-LogRecord mit JsonObject-Default; Loesung: manuelle buildJsonObject-Serialisierung (pinned Field-Order als Bonus).
+- Fixtures final: example-/placeholder-Formen (von preflight-allowlist akzeptiert), Regex-Muster identisch zu echten Keys -> Regelabdeckung unveraendert.
+- Final verification: BUILD SUCCESSFUL in 25s; LogWriterTest 6/6, RedactorTest 6/6. Alle 3 Akzeptanzkriterien PASS.

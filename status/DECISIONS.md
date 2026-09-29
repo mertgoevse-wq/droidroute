@@ -85,4 +85,11 @@ Design decisions that are **settled**. Do not re-open one without a new entry th
 - **alternatives:** Tests auf JVM-Klassen ohne android.* umstellen (rejected: Room-In-Memory-Tests brauchen das Android-Framework; Ausführung auf CI ist die dokumentierte Verification-Straße).
 - **consequences:** Verification auf diesem Gerät deckt JVM-Tests (vault, später protocols/routing) voll ab; DAO-Tests brauchen CI. Sobald CI läuft (T-009), ist die Straße dokumentiert.
 
+### D-011 — Logging-Typen konsolidiert, LoggingTypes.kt entfernt (T-008)
+- **date:** 2026-09-29
+- **context:** T-004 legte `LoggingTypes.kt` an (suspend `LogWriter`-Interface, `TaskLog`/`ChainLog`/`JsonValue`-Scaffold) — un-referenziert und kollidierend mit T-008s echten Deliverables; zudem triegt der Kotlin-2.0.20-FIR-Bug bei `@Serializable`-Data-Classes mit JsonObject-Feld.
+- **decision:** `LogRecord` wird manuell serialisiert (buildJsonObject, Shell-Feldordnung exakt, gegen Goldenrecord getestet); `LogWriter` ist Channel-basiert mit Sync-Ack-Flush; das T-004-Scaffold entfaellt. `provider/ProviderTypes.kt` behält sein eigenes `JsonValue` (dort Domänentyp, nicht Logging).
+- **alternatives:** kotlinx-@Serializable beibehalten (rejected: FIR-Bug auf 2.0.20; Field-Order wäre nicht garantiert).
+- **consequences:** App- und Shell-Logs sind formatidentisch und per Test gepinnt; Upgrade auf neuere Kotlin-Version kann auf @Serializable umstellen, der Goldenrecord-Test bleibt der Vertrag.
+
 <!-- Append new decisions above this line, newest last. -->

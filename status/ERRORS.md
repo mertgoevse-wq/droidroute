@@ -37,3 +37,8 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - evidence: `logs/chain.log`
 
 <!-- Append new entries above this line, newest first. -->
+
+## 2026-09-29T14:51:19+00:00 — commit blocked by preflight
+- task: T-008
+- message: T-008: App-side log writer
+- action: removed the offending value, rotated the key if it was real, retried

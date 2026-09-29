@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-008 — App logging writer`](../plan/phase-00-foundation/T-008-app-logging-writer.md)
+**Resume here:** [`T-009 — CI pipeline hardening`](../plan/phase-00-foundation/T-009-ci-pipeline-hardening.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-004 |
+| Depends on | T-001, T-002 |
 | Parallel-safe | yes |
-| Est. agent time | 40–60 min |
+| Est. agent time | 30–60 min |
 
 ## Why this one
 
-The service shell exists (T-007); the structured JSON-lines logging the whole chain depends on is next (LoggingTypes.kt aus T-004 ist der Vertrag).
+Storage, vault, service shell and logging exist (T-005…T-008). CI hardening is next: the x86_64-CI runner is also the documented execution path for the Robolectric DAO tests (see ERRORS.md, ARM64 limitation).
 
 ## Before you start
 
