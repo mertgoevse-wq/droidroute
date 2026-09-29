@@ -32,3 +32,6 @@
 {"ts":"2026-09-29T15:04:54+00:00","task":"T-009","actor":"main","level":"info","action":"push","target":"git","result":"ok main@281c9ee","extra":{}}
 {"ts":"2026-09-29T15:11:44+00:00","task":"T-010","actor":"main","level":"info","action":"commit","target":"git","result":"fba9b63","extra":{"files":6}}
 {"ts":"2026-09-29T15:11:47+00:00","task":"T-010","actor":"main","level":"info","action":"push","target":"git","result":"ok main@fba9b63","extra":{}}
+{"ts":"2026-09-29T18:12:47+00:00","task":"T-011","actor":"main","level":"error","action":"error","target":"task start gate","result":"blocked: open T-005 ARM64 Robolectric issue; stale tooling; design gate failures; no subagent runtime available; no T-011 implementation started","extra":{}}
+{"ts":"2026-09-29T18:13:40+00:00","task":"T-011","actor":"main","level":"info","action":"decide","target":"T-011 execution","result":"stopped before implementation per repo stop conditions; no task commit or push because required gates are blocked","extra":{}}
+{"ts":"2026-09-29T18:15:47+00:00","task":"T-011","actor":"docs","level":"info","action":"decide","target":"status/NEXT.md correction","result":"corrected stale post-task example from T-005 to T-012/T-011; current resume target remains T-011","extra":{}}

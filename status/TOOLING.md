@@ -12,12 +12,12 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 | Source | Count |
 |---|---|
-| Global skills (`~/.claude/skills`) | 116 |
+| Global skills (`~/.claude/skills`) | 117 |
 | Project skills (`.claude/skills`) | 6 |
-| Plugins installed | 122 |
-| Marketplaces known | 6 |
+| Plugins installed | 123 |
+| Marketplaces known | 7 |
 | Slash commands | 3 |
-| MCP servers discovered | 0 |
+| MCP servers discovered | 1 |
 | Design skill library entries | 64 |
 | `npx skills` available | yes |
 
@@ -44,7 +44,7 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 **media** (11): `brandkit`, `higgsfield-brandkit`, `higgsfield-generate`, `higgsfield-marketplace-cards`, `higgsfield-product-photoshoot`, `higgsfield-soul-id`, `higgsfield-video-explainer`, `higgsfield-websites`, `higgsfield-youtube-thumbnail`, `image-to-code`, `imagegen-frontend-web`
 
-**other** (46): `accessibility`, `adapt`, `adaptive`, `agp-9-upgrade`, `ai-identifiers`, `ai-inputs`, `ai-tuners`, `ai-wayfinders`, `animate`, `appfunctions`, `bolder`, `clarify`, `cognitive-load-conversion`, `critique`, `delight`, `deploy-to-vercel`, `dieter-rams-principles`, `distill`, `double-diamond`, `edge-to-edge`, `empathy-mapping`, `engage-sdk-integration`, `feature-prioritization`, `full-output-enforcement`, `gpt-taste`, `impeccable`, `journey-mapping`, `like-wish-what-if`, `map-systems`, `natprd`, `navigation-3`, `navigation-event`, `optimize`, `overdrive`, `project-stage-detect`, `shape`, `start`, `styles`, `vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-optimize`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `verified-email`, `website`
+**other** (47): `accessibility`, `adapt`, `adaptive`, `agp-9-upgrade`, `ai-identifiers`, `ai-inputs`, `ai-tuners`, `ai-wayfinders`, `animate`, `appfunctions`, `bolder`, `clarify`, `cognitive-load-conversion`, `critique`, `delight`, `deploy-to-vercel`, `dieter-rams-principles`, `distill`, `double-diamond`, `edge-to-edge`, `empathy-mapping`, `engage-sdk-integration`, `feature-prioritization`, `full-output-enforcement`, `gpt-taste`, `impeccable`, `journey-mapping`, `like-wish-what-if`, `map-systems`, `media`, `natprd`, `navigation-3`, `navigation-event`, `optimize`, `overdrive`, `project-stage-detect`, `shape`, `start`, `styles`, `vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-optimize`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `verified-email`, `website`
 
 ## Plugins
 
@@ -172,8 +172,9 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 | `ui-design@claude-code-workflows` | user | 1.0.5 |
 | `unit-testing@claude-code-workflows` | user | 1.2.1 |
 | `web-scripting@claude-code-workflows` | user | 1.2.1 |
+| `gemskills@b-open-io` | user | 0.0.71 |
 
-Known marketplaces: `brag`, `claude-code-workflows`, `claude-plugins-official`, `context-mode`, `karpathy-skills`, `pm-skills`
+Known marketplaces: `b-open-io`, `brag`, `claude-code-workflows`, `claude-plugins-official`, `context-mode`, `karpathy-skills`, `pm-skills`
 
 Slash commands: `/design`, `/design-interview`, `/design-skills`
 
@@ -181,10 +182,11 @@ Design library: 64 curated entries at `/home/mert/.claude/design-skill-library` 
 
 ## MCP servers
 
-- No MCP servers are configured in any discovered scope yet.
-- To add one for this repository, copy [`.mcp.json.example`](../.mcp.json.example) to `.mcp.json`
-  and fill in the server definition; Claude Code picks it up on the next session.
-- DroidRoute itself federates MCP servers at runtime (`docs/07-mcp-plugins.md`).
+| Server | Scope | Transport | Env keys (names only) |
+|---|---|---|---|
+| `media-bridge` | user | stdio | — |
+
+Environment **values** are deliberately never recorded here — only their names.
 
 ## How to use this inventory
 

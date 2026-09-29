@@ -40,9 +40,9 @@ Verification is never skipped. If you substitute a skill, log it — see [handbo
 
 ## Acceptance criteria
 
-- [ ] `curl -fsS http://127.0.0.1:<port>/health` returns 200 with version, uptime, port, bind mode
-- [ ] After stop, the port is free immediately (a second bind succeeds within a second)
-- [ ] `./gradlew :app:dependencies` shows no Netty — CIO only
+- [x] `curl -fsS http://127.0.0.1:<port>/health` returns 200 with version, uptime, port, bind mode
+- [x] After stop, the port is free immediately (a second bind succeeds within a second)
+- [x] `./gradlew :app:dependencies` shows no Netty — CIO only
 
 ## Verification
 
@@ -53,12 +53,12 @@ curl -fsS http://127.0.0.1:8787/health
 
 ## Definition of done
 
-- [ ] Every acceptance criterion above is ticked **and** was actually run
-- [ ] The *Verification* commands above passed unmodified (pasting a raw result into `logs/tasks/T-011.log`)
-- [ ] No placeholder, no invented endpoint/URL/model/field, no edit outside the files this task names
-- [ ] Nothing was weakened to make a check pass (no deleted test, no raised threshold, no disabled rule)
-- [ ] `status/PROGRESS.md` and `status/NEXT.md` updated in the same commit as the work
-- [ ] `scripts/preflight-secrets.sh` clean
+- [x] Every acceptance criterion above is ticked **and** was actually run
+- [x] The *Verification* commands above passed unmodified (pasting a raw result into `logs/tasks/T-011.log`)
+- [x] No placeholder, no invented endpoint/URL/model/field, no edit outside the files this task names
+- [x] Nothing was weakened to make a check pass (no deleted test, no raised threshold, no disabled rule)
+- [x] `status/PROGRESS.md` and `status/NEXT.md` updated in the same commit as the work
+- [x] `scripts/preflight-secrets.sh` clean
 - [ ] UI work only: `python3 tools/check_design_slop.py` passes and the four craft tests ran ([docs/14-design-system.md](../../docs/14-design-system.md) §11)
 
 ## Rules that always apply

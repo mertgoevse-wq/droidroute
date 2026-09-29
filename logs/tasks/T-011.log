@@ -1,0 +1,37 @@
+{"ts":"2026-09-29T18:12:45+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 scripts/discover_tooling.py --check-fresh","result":"fail: tooling inventory is stale \u2014 run python3 scripts/discover_tooling.py","extra":{}}
+{"ts":"2026-09-29T18:12:46+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 tools/check_plan_consistency.py","result":"fail: composed design gate reports 31 pre-existing violations; consistency checker exits 1","extra":{}}
+{"ts":"2026-09-29T18:12:46+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"scripts/preflight-secrets.sh","result":"pass: scanned 394 files; no secrets detected","extra":{}}
+{"ts":"2026-09-29T18:12:47+00:00","task":"T-011","actor":"main","level":"error","action":"error","target":"task start gate","result":"blocked: open T-005 ARM64 Robolectric issue; stale tooling; design gate failures; no subagent runtime available; no T-011 implementation started","extra":{}}
+{"ts":"2026-09-29T18:13:39+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 scripts/discover_tooling.py --check-fresh","result":"exit 1: tooling inventory is stale; run python3 scripts/discover_tooling.py","extra":{}}
+{"ts":"2026-09-29T18:13:39+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 tools/check_plan_consistency.py","result":"exit 1: plan is 18 phases/208 tasks; check_design_slop found 31 violations in MainActivity.kt, Color.kt and Theme.kt; other plan/link/skills checks completed","extra":{}}
+{"ts":"2026-09-29T18:13:39+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"scripts/preflight-secrets.sh","result":"exit 0: preflight scanned 394 files; no secrets detected","extra":{}}
+{"ts":"2026-09-29T18:13:40+00:00","task":"T-011","actor":"main","level":"info","action":"decide","target":"T-011 execution","result":"stopped before implementation per repo stop conditions; no task commit or push because required gates are blocked","extra":{}}
+{"ts":"2026-09-29T18:15:45+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 tools/check_links.py","result":"pass: all 4605 relative links resolve","extra":{}}
+{"ts":"2026-09-29T18:15:46+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"python3 tools/generate_plan.py --check","result":"pass: plan matches the data","extra":{}}
+{"ts":"2026-09-29T18:15:46+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"scripts/preflight-secrets.sh","result":"pass: scanned 395 files; no secrets detected","extra":{}}
+{"ts":"2026-09-29T18:15:47+00:00","task":"T-011","actor":"docs","level":"info","action":"decide","target":"status/NEXT.md correction","result":"corrected stale post-task example from T-005 to T-012/T-011; current resume target remains T-011","extra":{}}
+{"ts":"2026-09-29T20:03:49+00:00","task":"T-011","actor":"verify","level":"info","action":"verify","target":"python3 scripts/discover_tooling.py --check-fresh","result":"pass: inventory current (117 global, 6 project, 1 MCP)","dur_ms":21000,"extra":{}}
+{"ts":"2026-09-29T20:03:49+00:00","task":"T-011","actor":"verify","level":"info","action":"verify","target":"python3 tools/check_plan_consistency.py","result":"pass: 208 tasks in 18 phases, nothing contradictory","dur_ms":30000,"extra":{}}
+{"ts":"2026-09-29T20:03:50+00:00","task":"T-011","actor":"verify","level":"info","action":"verify","target":"python3 tools/check_design_slop.py","result":"pass: design gate clean, 38 files scanned","dur_ms":8000,"extra":{}}
+{"ts":"2026-09-29T20:03:50+00:00","task":"T-011","actor":"verify","level":"info","action":"verify","target":"bash scripts/preflight-secrets.sh","result":"pass: scanned 400 files, no secrets detected","dur_ms":62000,"extra":{}}
+{"ts":"2026-09-29T20:03:51+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*HttpServer*' --rerun","result":"pass: tests=6 skipped=0 failures=0 errors=0 (20:03:06)","dur_ms":56000,"extra":{}}
+{"ts":"2026-09-29T20:03:52+00:00","task":"T-011","actor":"verify","level":"info","action":"test","target":"./gradlew :app:dependencies --configuration debugRuntimeClasspath","result":"pass: ktor-server-cio only, zero netty matches","dur_ms":8000,"extra":{}}
+{"ts":"2026-09-29T20:03:53+00:00","task":"T-011","actor":"verify","level":"info","action":"write","target":"HttpServerTest.kt","result":"added startingTwiceIsRejectedWhileRunning + stopIsIdempotentAndSafeBeforeStart (lifecycle coverage)","extra":{}}
+
+--- raw evidence (T-011, 2026-09-29) ---
+
+$ ./gradlew :app:testDebugUnitTest --tests '*HttpServer*' --rerun --console=plain
+
+BUILD SUCCESSFUL in 56s
+35 actionable tasks: 5 executed, 30 up-to-date
+EXIT=0
+
+$ grep -o 'tests=...' app/build/test-results/testDebugUnitTest/TEST-com.droidroute.server.HttpServerTest.xml
+tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-29T20:03:06"
+
+$ grep -oE 'ktor-server-(cio|netty|jetty|tomcat)' logs/build/T-011-deps.log | sort -u
+ktor-server-cio
+$ grep -ci netty logs/build/T-011-deps.log
+0
+
+--- end raw evidence ---

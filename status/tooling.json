@@ -75,6 +75,7 @@
     "like-wish-what-if",
     "low-effort-high-reward",
     "map-systems",
+    "media",
     "media3-cast-integration",
     "migrate-xml-views-to-jetpack-compose",
     "minimalist-ui",
@@ -237,6 +238,7 @@
       "journey-mapping",
       "like-wish-what-if",
       "map-systems",
+      "media",
       "natprd",
       "navigation-3",
       "navigation-event",
@@ -1363,9 +1365,19 @@
       "versions": [
         "1.2.1"
       ]
+    },
+    {
+      "name": "gemskills@b-open-io",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.0.71"
+      ]
     }
   ],
   "marketplaces": [
+    "b-open-io",
     "brag",
     "claude-code-workflows",
     "claude-plugins-official",
@@ -1384,8 +1396,19 @@
     "index": true
   },
   "skills_cli": true,
-  "mcp_servers": {},
+  "mcp_servers": {
+    "media-bridge": [
+      {
+        "name": "media-bridge",
+        "scope": "user",
+        "transport": "stdio",
+        "env_keys": [],
+        "has_args": true,
+        "url_host": null
+      }
+    ]
+  },
   "legacy_inventory_present": true,
   "claude_agents_global_dir": false,
-  "fingerprint": "8a6329e375bf1af1"
+  "fingerprint": "813b1ab7226011b7"
 }
