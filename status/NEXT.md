@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-004 — Package structure and module boundaries`](../plan/phase-00-foundation/T-004-package-structure.md)
+**Resume here:** [`T-005 — Storage foundation (Room + DataStore)`](../plan/phase-00-foundation/T-005-storage-foundation.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-003 |
+| Depends on | T-004 |
 | Parallel-safe | yes |
-| Est. agent time | 30–60 min |
+| Est. agent time | 45–90 min |
 
 ## Why this one
 
-The Gradle skeleton compiles (T-003); now the actual Kotlin package layout must exist so later tasks know exactly where to put code. The architecture doc lists 11 packages; this task creates them with their first real types.
+The package layout exists (T-004); now the actual persistence seams must be built so later tasks can store real data. Room for structured data (providers, keys, quota, usage) and DataStore for scalar preferences.
 
 ## Before you start
 
@@ -23,12 +23,12 @@ python3 tools/check_plan_consistency.py           # plan, documents and tooling 
 scripts/preflight-secrets.sh
 ```
 
-Resolve this task's two role labels (`kotlin-core` + `technical-writing`) through [`handbooks/09-skill-resolution.md`](../handbooks/09-skill-resolution.md) — that table turns each label into the installed skills, plugins and MCP servers to load, and `python3 tools/check_skills.py` proves the mapping still points at something installed. The project skills [`droidroute-task-runner`](../.claude/skills/droidroute-task-runner/SKILL.md) and [`droidroute-verification`](../.claude/skills/droidroute-verification/SKILL.md) apply to every task. The full inventory is [`status/TOOLING.md`](TOOLING.md).
+Resolve this task's two role labels (`persistence-room` + `testing`) through [`handbooks/09-skill-resolution.md`](../handbooks/09-skill-resolution.md) — that table turns each label into the installed skills, plugins and MCP servers to load, and `python3 tools/check_skills.py` proves the mapping still points at something installed. The project skills [`droidroute-task-runner`](../.claude/skills/droidroute-task-runner/SKILL.md) and [`droidroute-verification`](../.claude/skills/droidroute-verification/SKILL.md) apply to every task. The full inventory is [`status/TOOLING.md`](TOOLING.md).
 
 ## After it is done
 
-Update this file to point at `T-005`, tick T-004 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
+Update this file to point at `T-006`, tick T-005 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
 
 ```bash
-scripts/step-commit.sh "T-004: Package structure and module boundaries"
+scripts/step-commit.sh "T-005: Storage foundation (Room + DataStore)"
 ```

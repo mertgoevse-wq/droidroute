@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.20"
     id("org.jetbrains.kotlin.plugin.compose") version "2.0.20"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.20"
+    // KSP for Room - requires Google Maven repo, add when needed
+    // id("com.google.devtools.ksp") version "2.0.20-1.0.14"
 }
 
 android {
@@ -82,7 +84,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
 
-    // Room - commented out until needed
+    // Room - KSP commented out until Google Maven repo is configured
     // implementation("androidx.room:room-runtime:2.6.1")
     // implementation("androidx.room:room-ktx:2.6.1")
     // ksp("androidx.room:room-compiler:2.6.1")
