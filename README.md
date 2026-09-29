@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/hero.png" alt="DroidRoute — your phone is the gateway. Every model, one endpoint." width="100%">
+
 # DroidRoute
 
 **Your phone is the gateway. Every model, one endpoint.**
@@ -49,14 +51,7 @@ Built for a Galaxy A56 running Termux + proot-Debian, designed to reach function
 
 ## Architecture in one picture
 
-```
-Claude Code ─┐                                    ┌─▶ Bynara · FreeLLMAPI · APInex · GoRouter
-Freebuff ────┼──▶ http://127.0.0.1:8787 ───────────┼─▶ OpenRouter · Groq · Cerebras · Gemini
-other agents ┘    OpenAI · Anthropic · Gemini      └─▶ OpenAI · Anthropic · Perplexity · …
-                  ▲
-                  │  Kotlin/Compose app · foreground service · Keystore vault
-                  └─ llama.cpp (Termux) · MCP servers · connectors
-```
+<img src="docs/assets/architecture.png" alt="Coding agents connect to one local endpoint; DroidRoute routes them to any provider with failover, quota rotation and local models" width="100%">
 
 Details: [`docs/01-architecture.md`](docs/01-architecture.md) · [`docs/02-protocols.md`](docs/02-protocols.md) · [`docs/04-routing.md`](docs/04-routing.md)
 
