@@ -1,17 +1,17 @@
 # Next Task
 
-**Resume here:** [`T-009 — CI pipeline hardening`](../plan/phase-00-foundation/T-009-ci-pipeline-hardening.md)
+**Resume here:** [`T-010 — Docs baseline and linkcheck`](../plan/phase-00-foundation/T-010-docs-baseline-and-linkcheck.md)
 
 | | |
 |---|---|
 | Phase | 00 — Foundation |
-| Depends on | T-001, T-002 |
+| Depends on | T-001 |
 | Parallel-safe | yes |
-| Est. agent time | 30–60 min |
+| Est. agent time | 30–50 min |
 
 ## Why this one
 
-Storage, vault, service shell and logging exist (T-005…T-008). CI hardening is next: the x86_64-CI runner is also the documented execution path for the Robolectric DAO tests (see ERRORS.md, ARM64 limitation).
+Neun von zehn Foundation-Tasks sind fertig; T-010 schließt Phase 00 ab (Linkcheck läuft bereits grün — 4605 Links). Danach startet Phase 01 (Core server).
 
 ## Before you start
 

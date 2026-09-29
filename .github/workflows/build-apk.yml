@@ -105,8 +105,12 @@ jobs:
     needs: verify
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # release creation; the workflow default stays read-only
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -115,26 +119,56 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Check signing secrets exist
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name_value in \
+            "SIGNING_KEYSTORE_BASE64:$KEYSTORE_B64" \
+            "SIGNING_STORE_PASSWORD:$STORE_PASSWORD" \
+            "SIGNING_KEY_ALIAS:$KEY_ALIAS" \
+            "SIGNING_KEY_PASSWORD:$KEY_PASSWORD"; do
+            name="${name_value%%:*}"
+            value="${name_value#*:}"
+            if [ -z "$value" ]; then
+              echo "::error::$name is not configured - refusing to produce an unsigned or partially signed release. See docs/signing.md."
+              missing=1
+            fi
+          done
+          exit $missing
+
       - name: Decode signing keystore
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::SIGNING_KEYSTORE_BASE64 is not configured."
-            exit 1
-          fi
           mkdir -p "$RUNNER_TEMP/signing"
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/signing/release.jks"
-          cat > keystore.properties <<EOF
-          storeFile=$RUNNER_TEMP/signing/release.jks
-          storePassword=${{ secrets.SIGNING_STORE_PASSWORD }}
-          keyAlias=${{ secrets.SIGNING_KEY_ALIAS }}
-          keyPassword=${{ secrets.SIGNING_KEY_PASSWORD }}
-          EOF
+          # printf, not a heredoc: the YAML block scalar would indent every line
+          # and Gradle would refuse to parse the properties file.
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/signing/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" \
+            > keystore.properties
           chmod 600 keystore.properties
 
       - name: Assemble release
         run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Shred keystore.properties
+        if: always()
+        run: rm -f keystore.properties
+
+      - name: Verify the APK is actually signed
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" \
+            || { echo "::error::release APK is not properly signed"; exit 1; }
 
       - name: Checksums
         run: |

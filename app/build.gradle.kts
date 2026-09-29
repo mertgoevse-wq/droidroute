@@ -1,4 +1,5 @@
 import org.gradle.api.artifacts.Configuration
+import java.util.Properties
 import java.util.zip.ZipFile
 
 plugins {
@@ -59,8 +60,27 @@ android {
 
     signingConfigs {
         create("release") {
-            // Signing config will be populated from keystore.properties or CI secrets
-            // For debug builds, Gradle uses the debug keystore automatically
+            // Local builds: keystore.properties in the repo root (git-ignored).
+            // CI: the workflow injects env vars instead (see docs/signing.md).
+            val keystorePropertiesFile = rootProject.file("keystore.properties")
+            val keystoreProperties = Properties().apply {
+                if (keystorePropertiesFile.exists()) {
+                    keystorePropertiesFile.inputStream().use { load(it) }
+                }
+            }
+            val env = System.getenv()
+            val storeFileValue = keystoreProperties.getProperty("storeFile")
+                ?: env["SIGNING_STORE_FILE"]
+            if (storeFileValue != null) {
+                storeFile = file(storeFileValue)
+                storePassword = keystoreProperties.getProperty("storePassword")
+                    ?: env["SIGNING_STORE_PASSWORD"]
+                keyAlias = keystoreProperties.getProperty("keyAlias") ?: env["SIGNING_KEY_ALIAS"]
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                    ?: env["SIGNING_KEY_PASSWORD"]
+            }
+            // Without either source the config stays empty: assembleRelease then
+            // produces the unsigned APK that the CI job refuses to ship.
         }
     }
 
