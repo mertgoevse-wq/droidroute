@@ -9,6 +9,9 @@
     <string name="notification_channel_description">Shows when the DroidRoute gateway is running</string>
     <string name="notification_title">DroidRoute gateway</string>
     <string name="notification_text">Port %1$d · %2$s</string>
+    <string name="notification_failed_title">DroidRoute gateway did not start</string>
+    <string name="notification_starting">Starting…</string>
+    <string name="notification_stopped">Stopped</string>
     <string name="notification_action_stop">Stop</string>
     <string name="bind_mode_local">local only</string>
     <string name="bind_mode_external">network</string>

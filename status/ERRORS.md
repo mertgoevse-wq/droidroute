@@ -18,6 +18,33 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 
 ## Open
 
+### 2026-09-29 — T-012: `adb`-Verifikation auf diesem Host nicht ausführbar (kein Gerät attached)
+- status: accepted-risk
+- task: T-012
+- symptom: Die zweite Verification-Kommando `adb shell dumpsys notification --noredact | grep -A3 droidroute` liefert `proot: no devices/emulators found`; `adb devices` ist leer, `adb connect 127.0.0.1:5555` → `Connection refused`.
+- cause: Der Build-Host ist eine proot-Debian-Sitzung auf dem Galaxy A55. `adb` ist installiert, aber es ist kein Transport zum Android-Host verbunden — proot emuliert keinen Userspace, über den der Host-`adbd` erreichbar wäre.
+- action: Nicht als "bestanden" geloggt. Akzeptanzkriterium 3 (Notification-Text == `/health`) ist stattdessen auf JVM-Ebene belegt: `notificationTextMirrorsTheHealthEndpointWhileRunning` vergleicht Port und BindMode der formatierten Notification mit den literalen Werten einer echten `/health`-Antwort eines laufenden Servers. Gerätebeleg ist für einen Lauf mit angeschlossenem Gerät zurückgestellt. Kein Test wurde abgeschwächt, um das zu umgehen.
+- resolution 2026-09-29: als akzeptiertes Risiko gebucht, analog D-010 (dieselbe Ursache: Umgebungsgrenze des ARM64-proot-Hosts, nicht Projektcode). Wirkt auf jedes künftige Task, das `adb` in der Verification hat.
+- evidence: `logs/tasks/T-012.log` (Abschnitt "raw evidence")
+
+### 2026-09-29 — Ktor meldet Portkonflikt als Coroutine-Cancellation
+- status: resolved
+- task: T-012
+- symptom: Der erste Testlauf schlug fehl mit `AssertionError: reason must be actionable, was: DroidRoute could not bind to port 38307 (local): LazyStandaloneCoroutine is cancelling`.
+- cause: Echter Produktionsfehler, von der Verifikation gefunden. Ktor meldet einen fehlgeschlagenen Bind als `JobCancellationException`; die eigentliche `java.net.BindException` ("Address already in use") liegt mehrere `cause`-Ebenen tiefer. Die erste Implementierung las nur die oberste Exception und zeigte dem Owner damit Coroutine-Interna für einen in den Settings behebbaren Fehler.
+- action: `readableReason()` und `hasCause<T>()` laufen jetzt die komplette Cause-Kette ab, überspringen `CancellationException` und suchen die tiefste Exception mit aussagekräftiger Message. Regressionstest prüft explizit, dass keine Coroutine-Begriffe in der Notification landen.
+- lesson: Bei Framework-Fehlern die Cause-Kette lesen, nicht die oberste Exception — und die Fehlerursache als User-Text behandeln, weil sie in einer Notification erscheint.
+- evidence: `logs/tasks/T-012.log`; Test `bindFailureProducesFailedWithAReadableReason`
+
+### 2026-09-29 — Plan-Datei T-011 handgetickt, Generator-Gate schlug fehl
+- status: resolved
+- task: T-012 (Vorbedingung)
+- symptom: `python3 tools/check_plan_consistency.py` meldete `STALE plan/phase-01-core-server/T-011-ktor-server-bootstrap.md` und `plan is out of date`. Das ist eine vorgeschriebene Startbedingung für T-012.
+- cause: Commit `c2ea716` (T-011) hat die Checkboxen in der generierten Plan-Datei von Hand auf `[x]` gesetzt. `tools/generate_plan.py` rendert jedoch immer `- [ ]`; der Renderer besitzt die Datei. T-010 (ebenfalls abgeschlossen) ist nicht getickt — die Konvention ist also, dass `PROGRESS.md` den Abschluss protokolliert und die generierte Datei unverändert bleibt.
+- action: `python3 tools/generate_plan.py` ausgeführt, wodurch die T-011-Datei wieder dem Datenmodell entspricht. Kein Beleg verloren: die Abnahme-Evidenz von T-011 steht vollständig in `logs/tasks/T-011.log` (6 Tests / 0 Fehler, keine Netty-Abhängigkeit). Gate danach grün: `plan is consistent — 208 tasks in 18 phases`.
+- lesson: Generierte Dateien nie handeditieren. Der Abschluss gehört in `status/PROGRESS.md`, nicht in eine Datei, die der Generator beim nächsten Lauf überschreibt.
+- evidence: `git show c2ea716 -- plan/`; `python3 tools/generate_plan.py --check`
+
 ### 2026-09-29 — Robolectric DAO-Tests laufen nicht auf ARM64-Host
 - status: accepted-risk
 - task: T-005
@@ -48,10 +75,10 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 ### 2026-09-29 — Media-Bridge: Bildgenerierung durch Upstream-Quota blockiert
 - status: open
 - task: chain
-- symptom: `generate_image` -> HTTP 429 `rate_limit_error`: "You have exhausted your capacity on this model. Your quota will reset after 2h11m19s." Modell `antigravity/gemini-3.1-flash-image` (Nano Banana 2).
-- cause: Upstream-Quota bei OmniRoute/Antigravity, nicht im Projekt und nicht durch Konfiguration behebbar. Die Bridge selbst ist gesund: `check_media_capabilities` meldet `omniroute_status: connected`, `image_generation.supported: true`.
-- action: Keine Platzhalter- oder Fake-Bilder erzeugt und keine Stockbilder als Ersatz eingebunden. Bridge-Zugriff als `tools/mcp_bridge.py` (stdio-MCP-Client) verfügbar gemacht, damit die Generierung nach Ablauf der Quota ohne weitere Einrichtung erneut laufen kann. README-Änderungen kommen ohne erfundene Bildreferenzen aus.
-- evidence: `logs/chain.log`; `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`
+- symptom: `generate_image` -> HTTP 429 `rate_limit_error`: "You have exhausted your capacity on this model. Your quota will reset after 1h39m45s." Modell `antigravity/gemini-3.1-flash-image` (Nano Banana 2). Reproduziert am 2026-09-29T20:31Z mit einem Test-Generate.
+- cause: Upstream-Quota bei OmniRoute/Antigravity, nicht im Projekt und nicht durch Konfiguration behebbar. Die Bridge selbst ist gesund: `check_media_capabilities` meldet `omniroute_status: connected`, `image_generation.supported: true`, `android_gallery_sync: true`.
+- action: Keine Platzhalter- oder Fake-Bilder erzeugt und keine Stockbilder als Ersatz eingebunden. Bridge-Zugriff als `tools/mcp_bridge.py` (stdio-MCP-Client) verfügbar, damit die Generierung nach Ablauf der Quota ohne weitere Einrichtung erneut laufen kann. Die Plan-Kette läuft währenddessen weiter (T-012 abgeschlossen), weil Bildgenerierung kein Blocker für Code-Tasks ist.
+- evidence: `logs/chain.log`; `/tmp/quota_probe.log`; `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`
 
 ## Resolved
 

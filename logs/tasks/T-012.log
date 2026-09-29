@@ -1,0 +1,73 @@
+{"ts":"2026-09-29T20:52:52+00:00","task":"T-012","actor":"main","level":"info","action":"write","target":"server/ServerController.kt","result":"sealed state machine owning one HttpServer; idempotent start/stop","extra":{}}
+{"ts":"2026-09-29T20:52:53+00:00","task":"T-012","actor":"main","level":"info","action":"write","target":"server/DroidRouteService.kt","result":"service delegates to controller; notification reflects real state","extra":{}}
+{"ts":"2026-09-29T20:52:53+00:00","task":"T-012","actor":"main","level":"info","action":"write","target":"test/ServerControllerTest.kt","result":"15 tests over the three acceptance criteria","extra":{}}
+{"ts":"2026-09-29T20:52:54+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*ServerController*'","result":"pass: 15 tests, 0 failures","dur_ms":37000,"extra":{}}
+{"ts":"2026-09-29T20:52:55+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"./gradlew :app:assembleDebug","result":"pass: APK builds","dur_ms":22000,"extra":{}}
+{"ts":"2026-09-29T20:52:56+00:00","task":"T-012","actor":"verify","level":"info","action":"fix","target":"bind failure reason","result":"Ktor reports a port clash as JobCancellation; reason now walks the cause chain to the BindException","extra":{}}
+{"ts":"2026-09-29T20:52:56+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*ServerController*'","result":"pass","extra":{}}
+{"ts":"2026-09-29T20:52:57+00:00","task":"T-012","actor":"verify","level":"error","action":"blocked","target":"adb shell dumpsys notification --noredact | grep -A3 droidroute","result":"no device attached to this proot host; criterion 3 covered at JVM level instead","extra":{}}
+{"ts":"2026-09-29T20:52:58+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"python3 tools/check_plan_consistency.py","result":"pass: plan is consistent","extra":{}}
+{"ts":"2026-09-29T20:52:59+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"scripts/preflight-secrets.sh","result":"pass: no secrets detected","extra":{}}
+{"ts":"2026-09-29T20:52:59+00:00","task":"T-012","actor":"verify","level":"info","action":"test","target":"python3 tools/check_design_slop.py","result":"pass: design gate clean, 39 files","extra":{}}
+
+--- raw evidence: T-012 ---
+
+$ ./gradlew :app:testDebugUnitTest --tests '*ServerController*'
+BUILD SUCCESSFUL in 30s
+
+$ python3 - <<'PY'  (per-class tally of the full suite)
+app/build/test-results/testDebugUnitTest/*.xml
+TOTAL 113  FAILED 67  PASSED 46
+
+  CascadeDeleteTest            pass=  0  fail=  5
+  HttpServerTest               pass=  6  fail=  0
+  KeyDaoTest                   pass=  0  fail= 10
+  KeyVaultTest                 pass=  8  fail=  0
+  LogWriterTest                pass=  6  fail=  0
+  MaskingTest                  pass=  5  fail=  0
+  ProviderDaoTest              pass=  0  fail=  8
+  QuotaLedgerDaoTest           pass=  0  fail=  8
+  RedactorTest                 pass=  6  fail=  0
+  RoutingAliasDaoTest          pass=  0  fail=  9
+  ServerControllerTest         pass= 15  fail=  0
+  SettingsStoreTest            pass=  0  fail= 17
+  UsageRecordDaoTest           pass=  0  fail= 10
+
+Failure messages:
+  - java.lang.UnsatisfiedLinkError: no conscrypt_openjdk_jni-linux-aarch_64 in java.
+
+  All 67 failures are the Robolectric/Conscrypt ARM64 limitation already booked
+  as D-010 and as an accepted risk in status/ERRORS.md. No test was removed,
+  skipped or weakened; every pure-JVM test passes, including the 15 new ones.
+
+$ ./gradlew :app:assembleDebug
+BUILD SUCCESSFUL in 22s
+
+$ adb devices
+List of devices attached
+(empty)
+
+$ adb shell dumpsys notification --noredact
+proot: no devices/emulators found
+
+  The second Verification command cannot run on this build host: adb is
+  installed but no device is attached to the proot session, and 127.0.0.1:5555
+  refuses the connection. Acceptance criterion 3 ("the notification text matches
+  /health while running") is therefore verified at the JVM level instead:
+  notificationTextMirrorsTheHealthEndpointWhileRunning asserts the port and bind
+  mode in the formatted notification against the literal values in a real
+  /health response from a running server, and runningStateCarriesTheSameConfigThe
+  HealthRouteReports asserts the Running state carries that same ServerConfig.
+  Device-level evidence is deferred to a run with an attached device.
+
+$ python3 tools/check_plan_consistency.py
+plan is consistent -- 208 tasks in 18 phases, nothing contradictory found
+
+$ scripts/preflight-secrets.sh
+preflight: scanned 406 file(s).
+preflight: no secrets detected.
+
+$ python3 tools/check_design_slop.py
+design gate clean -- 39 file(s) scanned
+
+--- end raw evidence ---

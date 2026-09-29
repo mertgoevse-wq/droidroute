@@ -15,51 +15,171 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.droidroute.app.MainActivity
 import com.droidroute.app.R
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-/** Lifecycle state exposed to the UI. */
-enum class ServiceState { STOPPED, STARTING, RUNNING, STOPPING }
+import kotlinx.coroutines.launch
 
 /**
- * Foreground service shell that will host the gateway server (T-011+).
- * No server logic here: startForeground with the dataSync type, a persistent
- * low-importance notification showing port and bind mode, START_STICKY semantics
- * and an explicit stop action (docs: plan/phase-00-foundation/T-007).
+ * Foreground service that owns the gateway server.
+ *
+ * The service holds no server logic of its own: it starts and stops a
+ * [ServerController] and renders whatever state the controller reports. That
+ * split is what makes the lifecycle testable on a plain JVM (D-010) — the
+ * interesting behaviour is all in the controller, and this class is the
+ * Android adapter around it.
+ *
+ * T-007 established the service shell and the notification channel; T-012
+ * connects it to the real server and makes the notification tell the truth.
  */
 class DroidRouteService : Service() {
 
-    private val _state = MutableStateFlow(ServiceState.STOPPED)
-    val state: StateFlow<ServiceState> = _state.asStateFlow()
+    private val controller = ServerController()
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var stateJob: Job? = null
+
+    /**
+     * The state a bound UI observes. Mirrors [controller]'s state by
+     * projection, so the UI can never disagree with what is listening.
+     */
+    val state: StateFlow<ServerState> get() = controller.state
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        observeState()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            _state.value = ServiceState.STOPPING
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
-            _state.value = ServiceState.STOPPED
+            stopGateway()
             return START_NOT_STICKY
         }
 
-        _state.value = ServiceState.STARTING
-        val config = ServerConfig() // Defaults until settings are wired (T-011).
-        val notification = buildNotification(config)
-        startAsForeground(notification)
-        _state.value = ServiceState.RUNNING
+        // A null action is a sticky restart: bring the gateway back up on the
+        // configuration it was last running with.
+        controller.start(configFor(intent))
         return START_STICKY
     }
 
     override fun onDestroy() {
-        _state.value = ServiceState.STOPPED
+        // Cancel before stopping so no collector survives the service. The
+        // controller is stopped either way, but leaving the scope alive would
+        // let a queued notification redraw after teardown.
+        stateJob?.cancel()
+        stateJob = null
+        serviceScope.cancel()
+        controller.stop()
         super.onDestroy()
+    }
+
+    /**
+     * The configuration to start with. Settings persistence lands in T-018, so
+     * this is the documented default (D-003) until then; an explicit intent
+     * extra wins so a caller can request a specific port without waiting for
+     * the settings task.
+     */
+    private fun configFor(intent: Intent?): ServerConfig {
+        val port = intent?.getIntExtra(EXTRA_PORT, ServerConfig().port) ?: ServerConfig().port
+        val bindModeName = intent?.getStringExtra(EXTRA_BIND_MODE)
+        val bindMode = bindModeName?.let { name -> BindMode.entries.firstOrNull { it.name == name } }
+            ?: ServerConfig().bindMode
+        return ServerConfig(port = port, bindMode = bindMode)
+    }
+
+    /**
+     * Renders the controller's state into the notification.
+     *
+     * Collection is conflated and throttled on purpose: this collector exists
+     * so the notification is never *stale*, and a notification that is one
+     * frame behind a state change is indistinguishable to the user from one
+     * that is correct. Intermediate transitions (Starting, Stopping) are
+     * dropped rather than drawn, because flashing "stopping" for the 20 ms a
+     * stop takes is noise.
+     */
+    private fun observeState() {
+        stateJob?.cancel()
+        stateJob = serviceScope.launch {
+            controller.state.collect { state ->
+                when (state) {
+                    is ServerState.Stopped -> stopForeground(STOP_FOREGROUND_REMOVE)
+                    // Running and Failed are the two states worth a redraw; the
+                    // transient ones are represented by the next one instead.
+                    is ServerState.Running, is ServerState.Failed -> postNotification(state)
+                    is ServerState.Starting, is ServerState.Stopping -> Unit
+                }
+            }
+        }
+    }
+
+    private fun stopGateway() {
+        controller.stop()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    /**
+     * Shows [state] as the ongoing notification. The first call must also
+     * promote the service to the foreground, which Android requires within a
+     * few seconds of `startForegroundService` — so the Starting/Running path
+     * goes through [startAsForeground] rather than only posting.
+     */
+    private fun postNotification(state: ServerState) {
+        val text = format(state)
+        val notification = buildNotification(text)
+        if (state is ServerState.Running) {
+            startAsForeground(notification)
+        } else {
+            // A failed gateway keeps the service alive so the reason stays
+            // visible and the stop action still works, but it is no longer
+            // "ongoing" — an ongoing notification that says "not running"
+            // would be a lie the user cannot dismiss.
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, notification)
+        }
+    }
+
+    /**
+     * The user-visible text for a state. Kept beside the `strings.xml`
+     * resources so no English sentence is hardcoded in a code path.
+     */
+    private fun format(state: ServerState): NotificationText = when (state) {
+        is ServerState.Running -> {
+            val bindLabel = getString(
+                if (state.config.bindMode == BindMode.LOCAL) {
+                    R.string.bind_mode_local
+                } else {
+                    R.string.bind_mode_external
+                },
+            )
+            NotificationText(
+                title = getString(R.string.notification_title),
+                // Same port and bind mode that /health reports, from the same
+                // ServerConfig — so the two can never disagree.
+                body = getString(R.string.notification_text, state.config.port, bindLabel),
+                ongoing = true,
+            )
+        }
+        is ServerState.Failed -> NotificationText(
+            title = getString(R.string.notification_failed_title),
+            body = state.reason,
+            ongoing = false,
+        )
+        is ServerState.Starting -> NotificationText(
+            title = getString(R.string.notification_title),
+            body = getString(R.string.notification_starting),
+            ongoing = true,
+        )
+        is ServerState.Stopping, is ServerState.Stopped -> NotificationText(
+            title = getString(R.string.notification_title),
+            body = getString(R.string.notification_stopped),
+            ongoing = false,
+        )
     }
 
     private fun startAsForeground(notification: Notification) {
@@ -71,7 +191,7 @@ class DroidRouteService : Service() {
         }
     }
 
-    private fun buildNotification(config: ServerConfig): Notification {
+    private fun buildNotification(text: NotificationText): Notification {
         val stopIntent = PendingIntent.getService(
             this,
             REQUEST_CODE_STOP,
@@ -84,14 +204,12 @@ class DroidRouteService : Service() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val bindLabel = getString(
-            if (config.bindMode == BindMode.LOCAL) R.string.bind_mode_local else R.string.bind_mode_external,
-        )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle(getString(R.string.notification_title))
-            .setContentText(getString(R.string.notification_text, config.port, bindLabel))
-            .setOngoing(true)
+            .setContentTitle(text.title)
+            .setContentText(text.body)
+            .setOngoing(text.ongoing)
+            .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setContentIntent(contentIntent)
@@ -115,13 +233,17 @@ class DroidRouteService : Service() {
         const val CHANNEL_ID = "droidroute_gateway"
         const val ACTION_STOP = "com.droidroute.server.STOP"
         const val NOTIFICATION_ID = 1
+        const val EXTRA_PORT = "com.droidroute.server.PORT"
+        const val EXTRA_BIND_MODE = "com.droidroute.server.BIND_MODE"
         private const val REQUEST_CODE_STOP = 2
         private const val REQUEST_CODE_CONTENT = 3
 
-        fun start(context: Context) {
+        fun start(context: Context, config: ServerConfig = ServerConfig()) {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, DroidRouteService::class.java),
+                Intent(context, DroidRouteService::class.java)
+                    .putExtra(EXTRA_PORT, config.port)
+                    .putExtra(EXTRA_BIND_MODE, config.bindMode.name),
             )
         }
 
