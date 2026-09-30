@@ -67,13 +67,23 @@ data class NotificationText(
  * that invariant instead of leaking a second listener onto a port that is
  * already bound.
  *
+ * T-014 adds the auth floor on top: [start] asks [BindPolicy] first and, on a
+ * refusal, fails without ever calling the factory. The floor is therefore
+ * checked in exactly one place — there is no second entry point that skips it —
+ * and the refusal is handed to [refusalRecorder] so "the app refused to start"
+ * is an auditable log line, not a silent no-op.
+ *
  * @param serverFactory creates the server instance; injected so tests can drive
- *   the failure path without racing for a real port.
+ *   the failure path without racing for a real port. A test can also assert
+ *   that it was *not* called, which is how "refused to start" is proved rather
+ *   than inferred from a state.
  * @param clock supplies [System.currentTimeMillis] equivalent timestamps.
+ * @param refusalRecorder receives every [BindRefusal] the floor produces.
  */
 class ServerController(
     private val serverFactory: () -> HttpServer = ::HttpServer,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val refusalRecorder: RefusalRecorder = RefusalRecorder.NONE,
 ) {
     private val lock = Any()
 
@@ -122,6 +132,20 @@ class ServerController(
         }
 
         try {
+            // The floor runs before the factory: a refused start must not touch
+            // a socket, a port or a file. Anything that creates a server for
+            // this controller afterwards would have to re-ask the policy, which
+            // is exactly the duplication that lets a floor rot.
+            val decision = BindPolicy.evaluate(config)
+            if (decision is BindDecision.Refused) {
+                refusalRecorder.record(decision.refusal)
+                _state.value = ServerState.Failed(
+                    reason = decision.refusal.reason,
+                    attempted = config,
+                )
+                return state.value
+            }
+
             val candidate = serverFactory()
             candidate.start(Port(config.port), config.bindMode)
             server = candidate

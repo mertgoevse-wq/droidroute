@@ -14,5 +14,6 @@
     <string name="notification_stopped">Stopped</string>
     <string name="notification_action_stop">Stop</string>
     <string name="bind_mode_local">local only</string>
+    <string name="bind_mode_lan">LAN</string>
     <string name="bind_mode_external">network</string>
 </resources>

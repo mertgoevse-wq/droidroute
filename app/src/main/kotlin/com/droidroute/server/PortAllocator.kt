@@ -77,7 +77,7 @@ object PortAllocator {
     fun isPortFree(port: Int, bindMode: BindMode = BindMode.LOCAL): Boolean =
         try {
             ServerSocket().use { socket ->
-                socket.bind(InetSocketAddress(bindMode.probeHost, port))
+                socket.bind(InetSocketAddress(bindMode.host, port))
                 true
             }
         } catch (expected: IOException) {
@@ -157,10 +157,3 @@ object PortAllocator {
         }
     }
 }
-
-/** The address a bind probe should use; mirrors how the server will bind. */
-private val BindMode.probeHost: String
-    get() = when (this) {
-        BindMode.LOCAL -> "127.0.0.1"
-        BindMode.EXTERNAL -> "0.0.0.0"
-    }

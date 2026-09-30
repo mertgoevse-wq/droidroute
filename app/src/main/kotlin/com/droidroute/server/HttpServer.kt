@@ -1,5 +1,6 @@
 package com.droidroute.server
 
+import com.droidroute.server.AuthGate.configureAuthGate
 import com.droidroute.server.routes.healthRoute
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -30,21 +31,21 @@ class ServerStartException(
     val port: Port,
     val bindMode: BindMode,
     cause: Throwable,
-) : IllegalStateException("Unable to bind DroidRoute to port ${port.value} (${bindMode.name.lowercase()})", cause)
+) : IllegalStateException("Unable to bind DroidRoute to port ${port.value} (${bindMode.label})", cause)
 
 /** Embedded Ktor server lifecycle. Only the CIO server engine is used. */
 class HttpServer {
     private var engine: EmbeddedServer<*, *>? = null
 
     @Synchronized
-    fun start(port: Port, bindMode: BindMode) {
+    fun start(config: ServerConfig) {
         check(engine == null) { "DroidRoute server is already running" }
 
         val startedAtNanos = System.nanoTime()
         val candidate = embeddedServer(
             factory = CIO,
-            host = bindMode.host,
-            port = port.value,
+            host = config.bindMode.host,
+            port = config.port,
         ) {
             install(ContentNegotiation) {
                 json(Json { encodeDefaults = true })
@@ -58,10 +59,13 @@ class HttpServer {
                 }
             }
             routing {
+                // Install auth gate before any routes
+                configureAuthGate(config)
+
                 healthRoute(
                     startedAtNanos = startedAtNanos,
-                    port = port,
-                    bindMode = bindMode,
+                    port = Port(config.port),
+                    bindMode = config.bindMode,
                 )
             }
         }
@@ -71,7 +75,7 @@ class HttpServer {
             engine = candidate
         } catch (cause: Throwable) {
             runCatching { candidate.stop(SHUTDOWN_GRACE_MS, SHUTDOWN_TIMEOUT_MS, TimeUnit.MILLISECONDS) }
-            throw ServerStartException(port, bindMode, cause)
+            throw ServerStartException(Port(config.port), config.bindMode, cause)
         }
     }
 
@@ -85,15 +89,11 @@ class HttpServer {
     val isRunning: Boolean
         @Synchronized get() = engine != null
 
-    private val BindMode.host: String
-        get() = when (this) {
-            BindMode.LOCAL -> LOCAL_HOST
-            BindMode.EXTERNAL -> EXTERNAL_HOST
-        }
-
     private companion object {
-        const val LOCAL_HOST = "127.0.0.1"
-        const val EXTERNAL_HOST = "0.0.0.0"
+        // The address per bind mode moved onto BindMode itself in T-014
+        // (`BindMode.host`), because the auth floor has to name the address in
+        // its refusal sentence and duplicating the mapping in two places is how
+        // LAN and EXTERNAL would drift apart.
         const val SHUTDOWN_GRACE_MS = 250L
         const val SHUTDOWN_TIMEOUT_MS = 1_000L
     }

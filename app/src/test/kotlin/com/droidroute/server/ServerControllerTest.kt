@@ -307,6 +307,111 @@ class ServerControllerTest {
 
     // --- helpers
 
+    // --- T-014: the auth floor refuses before a socket is touched -----------
+
+    /**
+     * These five tests assert the *absence* of a server creation, not just the
+     * resulting state: "refused to start" is not provable from a `Failed` state
+     * alone — the same state also means a bind failed — so the factory call count
+     * is the part that distinguishes a floor from a coincidence.
+     */
+
+    @Test
+    fun lanWithNoAuthDoesNotStartAndLogsTheRefusal() {
+        var calls = 0
+        val refusals = mutableListOf<BindRefusal>()
+        val controller = ServerController(
+            serverFactory = { calls++; HttpServer() },
+            refusalRecorder = RefusalRecorder { refusals += it },
+        )
+
+        val state = controller.start(
+            ServerConfig(port = freePort(), bindMode = BindMode.LAN, authMode = AuthMode.NONE),
+        )
+
+        assertTrue("the gateway must not start, was $state", state is ServerState.Failed)
+        assertEquals("no server may be created for a refused start", 0, calls)
+        assertEquals("the refusal must be recorded once", 1, refusals.size)
+        assertEquals(RefusalCode.NO_CREDENTIAL_FOR_NON_LOCAL_BIND, refusals.single().code)
+        assertFalse(controller.isActive)
+    }
+
+    @Test
+    fun externalWithoutConsentDoesNotStart() {
+        var calls = 0
+        val refusals = mutableListOf<BindRefusal>()
+        val controller = ServerController(
+            serverFactory = { calls++; HttpServer() },
+            refusalRecorder = RefusalRecorder { refusals += it },
+        )
+
+        val state = controller.start(
+            ServerConfig(
+                port = freePort(),
+                bindMode = BindMode.EXTERNAL,
+                authMode = AuthMode.API_KEY,
+                apiKey = "dr_0123456789abcdef0123456789abcdef",
+                externalConsent = false,
+            ),
+        )
+
+        assertTrue(state is ServerState.Failed)
+        assertEquals(0, calls)
+        assertEquals(RefusalCode.EXTERNAL_CONSENT_MISSING, refusals.single().code)
+    }
+
+    @Test
+    fun theRefusalReasonIsWhatTheNotificationWouldShow() {
+        val controller = ServerController()
+        val state = controller.start(
+            ServerConfig(port = freePort(), bindMode = BindMode.EXTERNAL, authMode = AuthMode.NONE),
+        )
+        val failed = state as ServerState.Failed
+        // The service renders `reason` verbatim into the notification, so it
+        // has to be a sentence — not a code, not an exception class.
+        assertTrue(
+            "notification text must be a sentence, was: ${failed.reason}",
+            failed.reason.length > 40 && failed.reason.contains('.'),
+        )
+        assertEquals("the attempted config is kept for the UI", BindMode.EXTERNAL, failed.attempted?.bindMode)
+    }
+
+    @Test
+    fun aRefusedStartIsNotStickyAndTheNextValidStartStillWorks() {
+        var calls = 0
+        val controller = ServerController(serverFactory = { calls++; HttpServer() })
+        val port = freePort()
+
+        controller.start(ServerConfig(port = port, bindMode = BindMode.LAN, authMode = AuthMode.NONE))
+        assertTrue(controller.state.value is ServerState.Failed)
+
+        // The owner fixes the problem in Settings; the gateway must come up
+        // afterwards rather than being wedged by the earlier refusal.
+        val state = controller.start(
+            ServerConfig(
+                port = port,
+                bindMode = BindMode.LAN,
+                authMode = AuthMode.API_KEY,
+                apiKey = "dr_0123456789abcdef0123456789abcdef",
+            ),
+        )
+        assertTrue("a fixed config must start, was $state", state is ServerState.Running)
+        // One call, not two: the refused start contributed none. A controller
+        // that created a server and *then* checked the floor would pass the
+        // state assertions above and fail this one.
+        assertEquals("only the valid start may create a server", 1, calls)
+        controller.stop()
+    }
+
+    @Test
+    fun localNoneStillStartsBecauseTheFloorMustNotBreakTheDefault() {
+        val port = freePort()
+        val controller = ServerController()
+        val state = controller.start(ServerConfig(port = port))
+        assertTrue("localhost + no auth is the documented default, was $state", state is ServerState.Running)
+        controller.stop()
+    }
+
     private fun config(port: Int, bindMode: BindMode = BindMode.LOCAL) =
         ServerConfig(port = port, bindMode = bindMode)
 

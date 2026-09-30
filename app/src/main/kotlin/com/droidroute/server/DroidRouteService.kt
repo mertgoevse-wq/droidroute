@@ -15,6 +15,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.droidroute.app.MainActivity
 import com.droidroute.app.R
+import com.droidroute.logging.LogLevel
+import com.droidroute.logging.LogWriter
+import com.droidroute.store.ExternalConsentStore
+import com.droidroute.store.SettingsDataStore
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,7 +42,7 @@ import kotlinx.coroutines.launch
  */
 class DroidRouteService : Service() {
 
-    private val controller = ServerController()
+    private val controller = ServerController(refusalRecorder = RefusalRecorder(::logRefusal))
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var stateJob: Job? = null
 
@@ -62,8 +67,11 @@ class DroidRouteService : Service() {
         }
 
         // A null action is a sticky restart: bring the gateway back up on the
-        // configuration it was last running with.
-        controller.start(configFor(intent))
+        // configuration it was last running with. Reading the stored consent is
+        // a suspend read, so the start is launched on the service scope rather
+        // than run on the main thread's critical path; the controller's own
+        // idempotency covers a second onStartCommand arriving in between.
+        serviceScope.launch { controller.start(configFor(intent)) }
         return START_STICKY
     }
 
@@ -83,13 +91,67 @@ class DroidRouteService : Service() {
      * this is the documented default (D-003) until then; an explicit intent
      * extra wins so a caller can request a specific port without waiting for
      * the settings task.
+     *
+     * T-014 adds the two values the auth floor reads: the auth mode, and the
+     * owner's recorded external consent. Consent is *not* an intent extra —
+     * it comes from the store, because a caller that can pass consent in an
+     * intent is a caller that can hand the floor whatever it wants to hear.
+     * The extras exist for the mode and the port only.
      */
-    private fun configFor(intent: Intent?): ServerConfig {
-        val port = intent?.getIntExtra(EXTRA_PORT, ServerConfig().port) ?: ServerConfig().port
-        val bindModeName = intent?.getStringExtra(EXTRA_BIND_MODE)
-        val bindMode = bindModeName?.let { name -> BindMode.entries.firstOrNull { it.name == name } }
-            ?: ServerConfig().bindMode
-        return ServerConfig(port = port, bindMode = bindMode)
+    private suspend fun configFor(intent: Intent?): ServerConfig {
+        val defaults = ServerConfig()
+        val port = intent?.getIntExtra(EXTRA_PORT, defaults.port) ?: defaults.port
+        val bindMode = intent?.getStringExtra(EXTRA_BIND_MODE)
+            ?.let { name -> BindMode.entries.firstOrNull { it.name == name } }
+            ?: defaults.bindMode
+        val authMode = intent?.getStringExtra(EXTRA_AUTH_MODE)
+            ?.let { name -> AuthMode.entries.firstOrNull { it.name == name } }
+            ?: defaults.authMode
+        val consent = ExternalConsentStore(SettingsDataStore.get(this)).currentConsent()
+        return ServerConfig(
+            port = port,
+            bindMode = bindMode,
+            authMode = authMode,
+            externalConsent = consent,
+        )
+    }
+
+    /**
+     * Writes a refusal through the app logger.
+     *
+     * The refusal is the app's answer to "why is it not running", and an
+     * answer the owner never sees is indistinguishable from a bug. It is a
+     * `warn` rather than an `error` because nothing threw — the floor did its
+     * job — but it is in the chain log either way, so a support session can
+     * show *that* a start was refused and why without the phone.
+     */
+    private fun logRefusal(refusal: BindRefusal) {
+        logger().log(
+            task = LOG_TASK,
+            action = "refuse",
+            target = "bind=${refusal.bindMode.label} auth=${refusal.authMode.name.lowercase()}",
+            result = "${refusal.code.name.lowercase()}: ${refusal.reason}",
+            level = LogLevel.WARN,
+        )
+    }
+
+    /**
+     * The app's structured logger, under the app's own files directory.
+     *
+     * Built here rather than injected because [LogWriter] is the one component
+     * that needs the `filesDir` path, and the service is the only place a
+     * `Context` is allowed. The directory layout mirrors the repository's
+     * `logs/tasks` + `logs/daily` so one `grep` works on either side; these
+     * files live in app-private storage and are never pushed to Git.
+     */
+    private fun logger(): LogWriter {
+        val existing = appLogger
+        if (existing != null) return existing
+        val root = File(filesDir, "logs")
+        return LogWriter(
+            tasksDir = File(root, "tasks"),
+            dailyDir = File(root, "daily"),
+        ).also { appLogger = it }
     }
 
     /**
@@ -151,10 +213,10 @@ class DroidRouteService : Service() {
     private fun format(state: ServerState): NotificationText = when (state) {
         is ServerState.Running -> {
             val bindLabel = getString(
-                if (state.config.bindMode == BindMode.LOCAL) {
-                    R.string.bind_mode_local
-                } else {
-                    R.string.bind_mode_external
+                when (state.config.bindMode) {
+                    BindMode.LOCAL -> R.string.bind_mode_local
+                    BindMode.LAN -> R.string.bind_mode_lan
+                    BindMode.EXTERNAL -> R.string.bind_mode_external
                 },
             )
             NotificationText(
@@ -235,15 +297,20 @@ class DroidRouteService : Service() {
         const val NOTIFICATION_ID = 1
         const val EXTRA_PORT = "com.droidroute.server.PORT"
         const val EXTRA_BIND_MODE = "com.droidroute.server.BIND_MODE"
+        const val EXTRA_AUTH_MODE = "com.droidroute.server.AUTH_MODE"
         private const val REQUEST_CODE_STOP = 2
         private const val REQUEST_CODE_CONTENT = 3
+
+        /** Log task label for records the app itself writes (not a plan task). */
+        private const val LOG_TASK = "app"
 
         fun start(context: Context, config: ServerConfig = ServerConfig()) {
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, DroidRouteService::class.java)
                     .putExtra(EXTRA_PORT, config.port)
-                    .putExtra(EXTRA_BIND_MODE, config.bindMode.name),
+                    .putExtra(EXTRA_BIND_MODE, config.bindMode.name)
+                    .putExtra(EXTRA_AUTH_MODE, config.authMode.name),
             )
         }
 
@@ -252,6 +319,13 @@ class DroidRouteService : Service() {
             // start restrictions; the notification is removed on destroy.
             context.stopService(Intent(context, DroidRouteService::class.java))
         }
+
+        /**
+         * The single app logger, kept alive for the process so refusal lines
+         * are not written into a writer that is about to be closed.
+         */
+        @Volatile
+        private var appLogger: LogWriter? = null
 
         fun hasNotificationPermission(context: Context): Boolean =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
