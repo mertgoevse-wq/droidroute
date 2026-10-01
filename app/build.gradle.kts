@@ -13,9 +13,16 @@ plugins {
 // Robolectric on ARM64 Linux: the Conscrypt shaded into Robolectric's android-all jar
 // ships no linux-aarch_64 native. Extract the .so from the Conscrypt uber jar onto the
 // unit-test JVM library path so DAO tests can run on the build device (aarch64).
+//
+// 2.6.0 is the first release whose uber jar carries linux-aarch_64; 2.5.2 has only
+// x86_64/osx/windows, so pinning it makes every Robolectric DAO test die with
+// UnsatisfiedLinkError on an aarch64 host. Verified against the jars themselves:
+//   2.5.2 -> META-INF/native/libconscrypt_openjdk_jni-linux-x86_64.so
+//   2.6.0 -> META-INF/native/libconscrypt_openjdk_jni-linux-aarch_64.so
+val conscryptVersion = "2.6.0"
 val conscryptUber: Configuration = configurations.create("conscryptUber")
 conscryptUber.isTransitive = false
-dependencies.add("conscryptUber", "org.conscrypt:conscrypt-openjdk-uber:2.5.2")
+dependencies.add("conscryptUber", "org.conscrypt:conscrypt-openjdk-uber:$conscryptVersion")
 
 val conscryptJniDir = layout.buildDirectory.dir("conscrypt-jni")
 val extractConscryptNative by tasks.registering {
@@ -23,16 +30,24 @@ val extractConscryptNative by tasks.registering {
         val outDir = conscryptJniDir.get().asFile
         outDir.mkdirs()
         val jar = conscryptUber.singleFile
-        val prefix = "native-conscrypt-openjdk/linux-aarch_64/"
         ZipFile(jar).use { zip ->
+            // Matched on the file name, not on a directory prefix: the uber jar
+            // puts them under META-INF/native/, while Robolectric's shaded copy
+            // uses native-conscrypt-openjdk/. A prefix here silently matched
+            // nothing and degraded into a warning on every build.
             val entries = zip.entries().asSequence()
-                .filter { entry -> !entry.isDirectory && entry.name.startsWith(prefix) && entry.name.endsWith(".so") }
+                .filter { entry ->
+                    !entry.isDirectory && entry.name.endsWith("linux-aarch_64.so")
+                }
                 .toList()
             if (entries.isEmpty()) {
-                // The uber jar ships x86_64/osx/windows natives only; on aarch64 hosts
-                // Robolectric DAO tests cannot run on-device. Do not fail the build here —
-                // the limitation is recorded in status/ERRORS.md.
-                println("WARNING: no linux-aarch_64 natives in ${jar.name}; Robolectric DAO tests will not run on this host")
+                // A Conscrypt release without an aarch_64 Linux native. Do not fail
+                // the build — the limitation is recorded in status/ERRORS.md — but
+                // say which version is pinned, because that is the actionable part.
+                println(
+                    "WARNING: ${jar.name} has no linux-aarch_64 native; Robolectric DAO " +
+                        "tests will not run on this host. See status/ERRORS.md."
+                )
                 return@doLast
             }
             for (entry in entries) {
@@ -215,7 +230,7 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
     // Conscrypt uber jar ships the linux-aarch_64 native that Robolectric's shaded
     // copy lacks; without it Robolectric fails on ARM64 hosts with UnsatisfiedLinkError.
-    testImplementation("org.conscrypt:conscrypt-openjdk-uber:2.5.2")
+    testImplementation("org.conscrypt:conscrypt-openjdk-uber:$conscryptVersion")
     androidTestImplementation("androidx.test:runner:1.6.0")
     androidTestImplementation("androidx.test:rules:1.6.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")

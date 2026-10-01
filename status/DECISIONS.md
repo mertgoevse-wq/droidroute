@@ -120,4 +120,37 @@ Design decisions that are **settled**. Do not re-open one without a new entry th
 - **alternatives:** Ein Strang allein (rejected: verstößt gegen §4 und gegen den Task); Prüfung vortäuschen (rejected: das ist genau die Lüge, die die Handbooks verbieten).
 - **consequences:** Die Dateiliste je Strang war disjunkt, die Verification lief gegen die echten Kriterien und gegen reale Sockets. Was fehlt, ist die *Unabhängigkeit* der Prüfung: derselbe Kontext hat implementiert und verifiziert. Sobald eine Laufzeit mit Subagenten zur Verfügung steht, sollte T-014 einmal mit einem echten `security-audit`-Subagenten gegengelesen werden.
 
+### D-016 — Bei Fehlschlag loggen und weiterarbeiten, nicht anhalten (Auftrag §5.1)
+- **date:** 2026-10-01
+- **context:** `AGENTS.md` §9 verlangt bei einem gescheiterten Kriterium, einem zweiten Umgebungsfehler oder einer ungeklärten user-sichtbaren Entscheidung **Stopp**. Die Auftragsspezifikation (`README-spec.md`) §5.1 kehrt das um: bei Problemen wird geloggt und mit dokumentiertem Fallback weitergearbeitet.
+- **decision:** Die Stop-Regel gilt für diesen Auftrag nicht mehr. Konkret: ein gescheitertes Kriterium nach einem Reparaturversuch, ein zweimal auftretender Umgebungsfehler und eine Task-Datei, die sich als falsch erweist, werden in `status/ERRORS.md` protokolliert und mit benanntem Fallback übergangen — die Kette läuft weiter. Ein Auslass wird dabei als *nicht ausgeführt* gemeldet, nie als bestanden. **Einzige verbleibende Ausnahme** bleibt die ungeklärte user-sichtbare Entscheidung; die offenen Fragen aus `README-spec.md` §9 sind gebündelt und werden vor Phase 03 gestellt.
+- **alternatives:** §9 unverändert anwenden (rejected: der Owner will einen langen Durchlauf, und ein einzelner ARM64-Umgebungsfehler hätte ihn nach T-005 beendet); §9 pauschal aufheben (rejected: dann verschwinden ungeklärte Entscheidungen in einer Entscheidung des Agenten).
+- **consequences:** `AGENTS.md` §7 (keine Secrets, keine erfundenen URLs, keine Platzhalter, kein Abschwächen von Prüfungen) bleibt **vollständig** in Kraft — es wird nichts gelockert, was die Qualität senkt. Jede Abweichung von §9 wird hier begründet; D-016 ff. sind genau diese Begründungen. Jeder Task endet unverändert mit derselben Verifikationskette (`README-spec.md` §5.2).
+
+### D-017 — Conscrypt 2.6.0; die Robolectric-Limitierung besteht fort und ist upstream (Auftrag §3.1)
+- **date:** 2026-10-01
+- **context:** `README-spec.md` §3.1 sagt voraus, die 67 scheiternden Tests seien ein reines Versionsproblem: `conscrypt-openjdk-uber:2.5.2` habe keine `linux-aarch_64`-Native, `2.6.0` schon, und danach seien 209 statt 142 Tests grün. Die Auftragsspezifikation sah dafür einen Rückfall vor, falls 2.6.0 nicht trägt.
+- **decision:** Die Versionsangabe des Auftrags wurde **unabhängig gegen die Jars geprüft und war richtig** — 2.5.2 enthält nur `libconscrypt_openjdk_jni-linux-x86_64.so`, 2.6.0 zusätzlich `...-linux-aarch_64.so` (2.855.888 Bytes). 2.6.0 ist deshalb gepinnt, zusätzlich wurde der Gradle-Task `extractConscryptNative` repariert (er suchte in einem Verzeichnispräfix, das im Uber-Jar nicht vorkommt, und hat deshalb nie eine Library extrahiert). Die **Erwartung des Auftrags war falsch**: gemessen sind 159 grün / 50 rot, nicht 209 / 0.
+- **alternatives:** 2.6.0 nicht übernehmen, weil die Zielzahl ausbleibt (rejected: die Änderung ist messbar eine Verbesserung — 142 → 159 grün — und behebt einen echten, von einem zweiten unabhängigen Blocker getrennten Defekt); `@Ignore` auf die 50 Tests (rejected: verstößt gegen `AGENTS.md` §7 und gegen die Regel, nichts zu schwächen, damit es grün aussieht); die Tests als grün melden und den Host nicht erwähnen (rejected: das ist genau die Lüge, die die Handbooks verbieten).
+- **consequences:** Die verbleibenden 50 Fehlschläge sind **alle** `AssertionError: The Robolectric native runtime is not supported on Linux (aarch64)` aus `DefaultNativeRuntimeLoader.ensureLoaded`. Die Ursache ist *nicht* Conscrypt: `org.robolectric:nativeruntime-dist-compat` liefert in **keiner** veröffentlichten Version ein `linux/aarch64`-Binary (geprüft für 1.0.16, 1.0.18, 1.0.19 — nur linux/x86_64, mac/aarch64, mac/x86_64, win/x86_64), und der Legacy-Weg `ShadowLegacySQLiteConnection` → sqlite4java ebenfalls nicht (Robolectric bündelt linux-amd64/i386/osx/win32; auf Maven Central existiert kein `libsqlite4java-linux-arm64`). **Folge:** Die 50 DAO-Tests gelten als *nicht ausgeführt*, nicht als bestanden. `status/ERRORS.md` T-005-Eintrag trägt jetzt die korrigierte Diagnose.
+
+### D-018 — Header und Mark bleiben handgezeichnetes SVG; generiert wird nur Illustration
+- **date:** 2026-10-01
+- **context:** `README.md` trug ein generiertes `hero.png` und `architecture.png`. `status/ERRORS.md` belegt, dass beide faktisch leer waren (`hero.png` zu 95,5 % leeres Schwarz, `architecture.png` ohne helle Pixel) — drei Commits lang, ungeprüft.
+- **decision:** `header.svg` und `mark.svg` bleiben handgezeichnet in den Projekt-Tokens. Generiert wird ausschließlich Illustration, und nur nach Bestehen der Palette-Gate in `tools/generate_readme_assets.py`.
+- **alternatives:** Generiertes Bitmap-Mark (rejected: ein 48-px-Mark muss exakt und bei jeder Grösse scharf sein — ein Diffusionsmodell liefert das nicht, und ein unscharfes Logo ist keine Verbesserung gegenüber einem präzisen); beide Bilder per Prompt nachbauen (rejected: FLUX ignorierte die dunkle Palette messbar, 77/255 statt 14/255 — ein Prompt ist eine Bitte, keine Zusage).
+- **consequences:** Die beiden washed-out PNGs sind aus dem Repository entfernt. `tools/check_asset_gate.py` prüft die Gate gegen handgebaute Bilder mit exakt bekanntem Mittelwert und läuft als Teil von `check_plan_consistency.py` mit. Bildgenerierung ruht, bis `claude-media-bridge login` ausgeführt ist (D-019).
+
+### D-019 — Bildgenerierung ruht bis zum Owner-Login; keine Platzhalter, keine Stockbilder
+- **date:** 2026-10-01
+- **context:** Nano Banana 2 meldet `No Google credentials found` — es fehlt ausschliesslich der interaktive `claude-media-bridge login`, den ein Agent nicht ausführen kann. Pollinations/FLUX ist erreichbar, aber rate-limited und liefert Grauschleier.
+- **decision:** Keine Platzhalter, keine Stockbilder, keine erfundenen Asset-Referenzen. Die beiden unbrauchbaren PNGs wurden entfernt statt nachgebessert.
+- **consequences:** Der README verweist nur noch auf Assets, die existieren und geprüft sind. Nach dem Login genügt `python3 tools/generate_readme_assets.py --force`; die Gate sagt Nein, wenn das Modell die Palette wieder ignoriert.
+
+### D-020 — Genau ein Free-Tier-Provider-Key für Live-Tests, nur im Vault
+- **date:** 2026-10-01
+- **context:** Live-Verifikation gegen einen echten Provider (T-031, T-032, T-146/A2+A3) braucht einen echten Key.
+- **decision:** Der Owner stellt **einen** Key bereit, Präferenz laut `docs/03-providers.md`: Bynara/NaraRouter, dann OpenRouter, dann Groq. Der Key wird nie committet, nie in Task- oder Status-Dateien wiederholt, nie in Log-Ausgaben ausgegeben und nur in `KeyVault` (AES-256-GCM) und lokaler Konfiguration abgelegt. `scripts/preflight-secrets.sh` läuft vor jedem Commit.
+- **consequences:** Der Key wird zum Einsatz kommen, sobald die Provider-Schicht steht. Der Provider selektiert noch keine offene Frage (§9 der Auftragsspezifikation).
+
 <!-- Append new decisions above this line, newest last. -->

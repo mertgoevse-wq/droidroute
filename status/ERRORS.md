@@ -45,14 +45,49 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - lesson: Generierte Dateien nie handeditieren. Der Abschluss gehört in `status/PROGRESS.md`, nicht in eine Datei, die der Generator beim nächsten Lauf überschreibt.
 - evidence: `git show c2ea716 -- plan/`; `python3 tools/generate_plan.py --check`
 
-### 2026-09-29 — Robolectric DAO-Tests laufen nicht auf ARM64-Host
+### 2026-10-01 — Robolectric auf Linux-arm64: Conscrypt war die falsche Diagnose, der echte Blocker ist der Native-Runtime
 - status: accepted-risk
 - task: T-005
-- symptom: `./gradlew :app:testDebugUnitTest` -> 67 failed mit `java.lang.UnsatisfiedLinkError: no conscrypt_openjdk_jni-linux-aarch_64 in java.library.path`
-- cause: Robolectric 4.13/4.14 shaden Conscrypt, dessen uber jar (2.5.2) nur x86_64/osx/windows-Natives enthält (`META-INF/native/libconscrypt_openjdk_jni-linux-x86_64.so`); kein linux-aarch_64 Build existiert upstream. Host ist aarch64 (Termux/proot Debian auf Galaxy A55).
-- action: 3 Versuche dokumentiert (testImplementation conscrypt-uber, robolectric 4.14.1, natives auf java.library.path extrahieren). Gradle-Task `extractConscryptNative` warnt nun statt zu failen. DAO-Tests kompilieren vollständig und laufen auf x86_64-CI; sie sind auf diesem Gerät ausführungsbeschränkt.
-- resolution 2026-09-29: als akzeptiertes Risiko gebucht (deckt sich mit D-010: ARM64-Build-Host ist ein bekanntes, akzeptiertes Limitation-Setting). Reine JVM-Tests ohne Robolectric — etwa T-011 `HttpServerTest` — laufen auf diesem Host und sind der Nachweis, dass die Test-Infrastruktur selbst gesund ist.
-- evidence: logs/tasks/T-005.log; `unzip -l conscrypt-openjdk-uber-2.5.2.jar | grep .so`
+- symptom: `./gradlew :app:testDebugUnitTest` -> 67 failed mit `java.lang.UnsatisfiedLinkError: no conscrypt_openjdk_jni-linux-aarch_64 in java.library.path`. Nach dem Conscrypt-Fix (unten) bleiben **50** failed mit `java.lang.AssertionError: The Robolectric native runtime is not supported on Linux (aarch64)` aus `org.robolectric.nativeruntime.DefaultNativeRuntimeLoader.ensureLoaded:159`.
+- cause: **Zwei** Fehlstellen, die 2026-09-29 als eine diagnostiziert wurden.
+  1. *Conscrypt (behoben).* Robolectric braucht auf einem arm64-Host die JNI-Library
+     `libconscrypt_openjdk_jni-linux-aarch_64.so`. Die gepinnte Version
+     `conscrypt-openjdk-uber:2.5.2` enthält **nur** `linux-x86_64` (plus osx/win32).
+     `2.6.0` ist die erste Version mit `linux-aarch_64` (2.855.888 Bytes, gültiges
+     ELF 64-bit LSB) — gegen die Jars selbst geprüft, nicht gegen die Doku.
+  2. *Native-Runtime (nicht behebbar auf diesem Host).* `ShadowNativeSQLiteConnection`
+     lädt `librobolectric-nativeruntime.so` aus `org.robolectric:nativeruntime-dist-compat`.
+     Auch die **neueste** verfügbare Version (1.0.19) liefert nur
+     `native/linux/x86_64/`, `native/mac/{aarch64,x86_64}/` und
+     `native/windows/x86_64/` — **kein** `linux/aarch64`. Ebenso der Legacy-Weg
+     `ShadowLegacySQLiteConnection` → sqlite4java: Robolectric bündelt nur
+     `linux-amd64`, `linux-i386`, `osx`, `win32`, und auf Maven Central existiert
+     kein `libsqlite4java-linux-arm64` (nur i386/amd64/osx/win32/android-armv7).
+     Es gibt also **keine** veröffentlichte Robolectric-Version, die auf Linux-arm64 läuft.
+- action: Conscrypt auf 2.6.0 umgestellt (D-017) **und** der Gradle-Task
+  `extractConscryptNative` repariert: er suchte nach dem Prefix
+  `native-conscrypt-openjdk/linux-aarch_64/`, ein Layout, das nur im *android-all*-Jar
+  von Robolectric vorkommt — im Conscrypt-Uber-Jar liegen die Natives unter
+  `META-INF/native/`. Der Prefix konnte dort nie greifen, der Task hat also auf jedem
+  Build nur die Warnung gedruckt und nie eine Library extrahiert. Jetzt wird nach dem
+  Dateinamen (`*linux-aarch_64.so`) gematcht, unabhängig vom Verzeichnis.
+  Messergebnis: **159 grün / 50 rot** (vorher 142 / 67). Die 17 gewonnenen Tests waren
+  diejenigen, die nur an Conscrypt scheiterten; die restlichen 50 scheitern an Punkt 2
+  und sind **alle 50** exakt `AssertionError: The Robolectric native runtime is not
+  supported on Linux (aarch64)` — keine zweite Fehlerursache im Bestand.
+- resolution: bleibt `accepted-risk` (deckt sich mit D-010). Nicht behebbar ohne
+  x86_64-Build-Host; `qemu-user` oder ein x86_64-JVM sind auf diesem proot-Handy
+  keine Option. Der Nachweis, dass die Test-Infrastruktur selbst gesund ist, sind die
+  159 laufenden JVM-Tests ohne Robolectric. **Die 50 DAO-Tests gelten als *nicht
+  ausgeführt*, nicht als bestanden** — sie laufen auf x86_64-CI mit.
+- lesson: Der erste sichtbare Fehler war nicht die Ursache, sondern die
+  Eingangstür. Die Auftragsspezifikation §3.1 hatte die Conscrypt-Version als
+  Fix benannt und 209 statt 142 grüne Tests erwartet — die Version war richtig,
+  die Erwartung falsch. Ein Beleg ist erst geschlossen, wenn der *zuletzt* sichtbare
+  Fehler benannt ist, nicht der erste.
+- evidence: `logs/tasks/T-005.log`; `unzip -l conscrypt-openjdk-uber-{2.5.2,2.6.0}.jar | grep '\.so'`;
+  `unzip -l nativeruntime-dist-compat-{1.0.16,1.0.18,1.0.19}.jar | grep native/`;
+  Maven-Central-Suche `g:com.almworks.sqlite4java`; `app/build/test-results/testDebugUnitTest/*.xml`
 
 ### 2026-09-29 — T-011 blockiert vor Implementierungsstart
 - status: resolved

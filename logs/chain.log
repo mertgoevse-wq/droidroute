@@ -52,3 +52,5 @@
 {"ts":"2026-09-29T22:02:42+00:00","task":"T-014","actor":"main","level":"info","action":"decide","target":"subagent dispatch","result":"no subagent-spawn tool in this runtime; ran two workstreams instead (implement/verify) and logged the substitution","extra":{}}
 {"ts":"2026-09-29T22:03:49+00:00","task":"T-014","actor":"main","level":"info","action":"finish","target":"server/BindPolicy.kt","result":"3 acceptance criteria met and evidenced; chain continues at T-015","extra":{}}
 {"ts":"2026-09-30T06:17:11+00:00","task":"T-015","actor":"main","level":"info","action":"start","target":"impl","result":"begun","extra":{}}
+{"ts":"2026-10-01T16:38:02+00:00","task":"chain","actor":"main","level":"info","action":"commit","target":"git","result":"59e6345","extra":{"files":9}}
+{"ts":"2026-10-01T16:38:06+00:00","task":"chain","actor":"main","level":"info","action":"push","target":"git","result":"ok main@59e6345","extra":{}}
