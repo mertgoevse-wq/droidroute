@@ -149,6 +149,14 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - **Warum Header und Mark SVG bleiben:** Ein 48-px-Mark muss exakt sein und bei jeder Grösse scharf bleiben. Ein Diffusionsmodell liefert das nicht, und ein unscharfes Logo ist keine Verbesserung gegenüber einem präzisen. Ausserdem diffen handgezeichnete SVGs sauber im Review. Die Nutzerentscheidung deckt sich damit: "Mark bleibt SVG, Banner wird generiert".
 - evidence: `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`; Generierungsversuche unter `/tmp/gen/`; Luminanzmessung via `tools/check_asset_gate.py` gegen die alte `hero.png` (18,34)
 
+### 2026-10-01 — T-016: Client-Key-Tests zur Hälfte nicht ausführbar (gleiche Ursache wie T-005)
+- status: accepted-risk
+- task: T-016
+- symptom: `./gradlew :app:testDebugUnitTest --tests '*ClientKey*'` -> 41 Tests, 11 failed mit `java.lang.AssertionError: The Robolectric native runtime is not supported on Linux (aarch64)` (aus `org.robolectric.nativeruntime.DefaultNativeRuntimeLoader.ensureLoaded:159`). Betroffen ist ausschließlich `ClientKeyDaoTest`.
+- cause: **Identisch mit dem T-005-Eintrag von 2026-10-01 und keine neue Ursache.** Die 61 roten Tests der Gesamtsuite zerfallen auf *eine* Meldung; vor T-016 waren es dieselben 50 DAO-Tests, jetzt kommen die 11 von `ClientKeyDaoTest` dazu, weil dieser Task eine DAO einführt. Keine veröffentlichte `nativeruntime-dist-compat` liefert ein `linux/aarch64`-Binary.
+- action: Kein Test abgeschwächt, kein `@Ignore`, keine Schwelle gesenkt. Die Aufgabe wurde so geschnitten, dass alles ohne SQLite Entscheidbare als **reiner JVM-Test** läuft: `ClientKeyServiceTest` (30 Tests) prüft Key-Format, Einmal-Ausgabe, Unrecoverbarkeit, Salts, Vergleich, Widerruf, Drosselung und Log-Hygiene und läuft auf jedem Host. `ClientKeyDaoTest` (11 Tests) deckt die Speichersemantik ab und ist als **nicht ausgeführt** gemeldet, nicht als bestanden.
+- evidence: `logs/tasks/T-016.log`; `app/build/test-results/testDebugUnitTest/TEST-com.droidroute.store.ClientKeyDaoTest.xml`
+
 ## Resolved
 
 ### 2026-09-28 — Nothing yet

@@ -1,19 +1,28 @@
 # Next Task
 
-**Resume here:** [`T-016 — Client API key generation, hashing and revocation`](../plan/phase-01-core-server/T-016-client-api-keys.md)
+**Resume here:** [`T-017 — Request logging middleware`](../plan/phase-01-core-server/T-017-request-logging-middleware.md)
 
 | | |
 |---|---|
 | Phase | 01 — Core server |
-| Depends on | T-015, T-006 |
+| Depends on | T-015, T-016 |
 | Parallel-safe | yes |
 | Est. agent time | 50–100 min |
 
 ## Why this one
 
-T-015 hat den Auth-Floor auf der Anfragezeitseite geschlossen. `AuthGate.decide()` ist eine reine Funktion ohne Ktor-Typen, die Matrix aus `docs/02-protocols.md` liegt als `Decision` mit `Cause.MISSING`/`INVALID` vor, und die 401 bekommt den Dialekt der aufgerufenen Surface. Der Server installiert das Gate in `ApplicationCallPipeline.Plugins`, **vor** `routing { }` — der Integrationstest zählt, dass der Handler bei einer 401 nie gelaufen ist.
+T-016 hat das Substrat zwischen Start-Floor und Request-Gate geliefert, das
+`status/NEXT.md` previously als "vermisst" benannt hatte: named client keys, die
+einzeln widerrufbar sind, ohne dass ein Server neu startet. Die Kette im
+Request-Pfad steht damit vollständig — T-014 verhindert den Start ohne
+Credential, T-015 beantwortet jede Anfrage ohne Credential mit einer 401 im
+jeweiligen Protokoll-Dialekt, T-016 liefert die Credentials, gegen die so
+verglichen werden kann.
 
-Der Auth-Floor steht damit auf beiden Seiten: T-014 verhindert den *Start* ohne Credential, T-015 verhindert die *Antwort* ohne Credential. Was noch fehlt, ist das Substrat dazwischen — T-015 vergleicht gegen `ServerConfig.apiKey`, einen einzelnen konfigurierten String. Der Owner soll aber *named client keys* minten können, einzeln widerrufen, mit `lastUsed`. Genau das ist T-016.
+Was fehlt, ist die Beobachtbarkeit. Der `AuthGate` loggt eine Zeile pro
+Ablehnung (`auth deny surface=… cause=… path=…`), aber ein **erfolgreicher**
+Request ist derzeit unsichtbar: keine Zeile, keine Latenz, kein
+Zusammenhang zwischen Anfrage und Provider-Aufruf. T-017 schließt das.
 
 ## Before you start
 
@@ -25,26 +34,55 @@ python3 tools/check_plan_consistency.py           # plan, documents and tooling 
 scripts/preflight-secrets.sh
 ```
 
-## Vier Dinge, die T-015 gelehrt hat
+## Vier Dinge, die T-016 gelehrt hat
 
-1. **Eine Kette von Ursachen ist eine Kette von Entscheidungen.** `Cause.MISSING` und `Cause.INVALID` dürfen nicht zusammenfallen, weil die Antwort dem Client damit sagt, *welchen* von zwei Fehlern er beheben muss. Dieselbe Regel gilt für T-016: ein widerrufener Key, ein unbekannter Key und ein leeres Feld sind drei Zustände mit drei verschiedenen Absichten, auch wenn am Ende alle drei ein 401 sind.
+1. **Die Grenze zwischen Verifier und Verzeichnis ist eine Architekturgrenze,
+   keine Implementierungsdetailsache.** `ApiKeyVerifier` vergleicht gegen *einen*
+   konfigurierten String und bleibt das auch. Der Store kam daneben, nicht
+   hinein. Wer in T-022 die Verdrahtung baut, muss das nicht neu erfinden:
+   `ClientKeyService.verify()` ist der Aufruf, den der Request-Pfad braucht —
+   und der `AuthGate` bleibt eine reine Funktion aus Config und Header.
 
-2. **Die Korrektheitsgrenze des Verifiers ist eine Zeitgrenze auf dieser Maschine.** `ApiKeyVerifier` cacht den Digest des erwarteten Keys und hält den `MessageDigest` pro Thread. Der Hot Path liegt damit bei ~100 µs statt ~12 ms. Für T-016 heißt das: **keine Zeitmessung gegen eine absolute Schwelle schreiben.** Auf diesem ARM64-proot-Host schwankt ein einzelner Loopback-Request um Zehnmillisekunden, und eine Messung, die den Host statt des Codes misst, ist ein Flake-Fabrikant.
+2. **`lastUsed` gehört in die `WHERE`-Klausel, nicht um den Aufruf herum.** Ein
+   Read-then-Write im Kotlin wären zwei Roundtrips und ein Wettrennen zwischen
+   zwei gleichzeitigen Anfragen. Dieselbe Regel gilt für T-017: alles, was eine
+   Schreiboperation drosseln soll, gehört in die Bedingung, die die Datenbank
+   atomar auswertet.
 
-   Das Muster, das T-015 verwendet hat und das T-016 übernehmen sollte: **paired sampling.** Dieselbe Operation wird abwechselnd gegen zwei Zustände gemessen (mit Gate / ohne Gate), und verglichen wird die Differenz der Summen. Alles, was auf beiden Seiten gleich ist — Socket, Client, Scheduler — fällt heraus. Ein einzelner Block pro Seite ist genau die Formel, die hier 5 ms statt 7 ms und beim zweiten Lauf 39 ms statt 46 ms ergab.
+3. **Ein Test, der eine Eigenschaft behauptet, die er nicht beobachten kann,
+   ist schlimmer als kein Test.** Bei der Konstanzzeit-Vergleichsschleife stand
+   zunächst ein Test, der "kein Early Exit" behaupten wollte — er hätte nichts
+   geprüft. `ClientKeyServiceTest` benennt stattdessen ausdrücklich, *was* nicht
+   testbar ist, und pinnt den Teil, der es ist. Diese Trennung gehört in jeden
+   weiteren Test.
 
-3. **Ein Test, der die falsche Einheit rechnet, sieht aus wie ein Performance-Bug.** `theVerifierItselfStaysWellUnderFiveMillis` teilte die verstrichenen Nanosekunden nur durch die Iterationszahl und erhielt damit Mikrosekunden *gesamt* — ein tausendfach zu großer Wert, der aussah wie eine 100-fache Budgetüberschreitung. Der echliche Durchschnitt waren 103 µs. Bevor eine Zeitmessung als Bug gemeldet wird: die Einheit nachrechnen und die Zahl gegen eine unabhängige Messung derselben Sache halten.
+4. **Auf diesem Host haben zwei bekannte Blocker eine gemeinsame Ursache.**
+   Alle 61 roten Tests scheitern an *einer* Meldung: `The Robolectric native
+   runtime is not supported on Linux (aarch64)`. Vor T-016 waren es 50, jetzt
+   61, weil `ClientKeyDaoTest` dazugekommen ist — nicht weil etwas schlechter
+   wurde. Grüne Tests gingen dabei von 142 auf 189. Wer hier „ein neuer Fehler"
+   meldet, muss zuerst die Fehlerursache zählen, nicht die Fehlerzahl.
 
-4. **Der kapt-Compiler lügt bei bestimmten Konstruktoren.** `ArrayDeque<String>(32)` ließ `kaptGenerateStubsDebugKotlin` mit `Could not load module <Error module>` abbrechen — ohne Zeilennummer, ohne Nennung des Konstruktors, konsistent reproduzierbar und durch keinen Neustart zu beheben. `ArrayDeque<String>()` an derselben Stelle kompiliert. Wenn dieser Fehler auftaucht: die suspects sind Kotlin-Konstrukte, die der 1.9-Fallback (den kapt bei Sprachversion 2.0 erzwingt) anders auflöst — nicht der Cache, nicht der Speicher, nicht `ThreadLocal`.
+## Was T-017 nicht wiederholen darf
 
-## Was T-016 nicht wiederholen darf
+`Redactor` aus T-008 läuft bereits über **jede** Zeile, die in die App-Logs
+geht. T-017 darf keinen zweiten Redaktionspfad bauen. Dasselbe gilt für das
+Anschlussformat: `LogRecord` ist der eine Typ, den `LogWriter` schreibt.
 
-Der Vergleich in `ApiKeyVerifier.verify()` ist **request-seitig** und arbeitet gegen den Key, der gerade in `ServerConfig` steht. Die *persistierte* Form — gesalzen, im Vault, einzeln widerrufbar — ist eine eigene Schicht und gehört nach `vault/` und `store/`, nicht in den Verifier. `docs/05-security.md` trennt die beiden; wer die Grenze verwischt, baut entweder eine Abhängigkeit vom Store in den Request-Pfad oder umgekehrt.
+## Offen für den Owner (aus `README-spec.md` §9)
+
+Diese Fragen blockieren T-017 nicht und werden **nicht** pro Task gestellt. Sie
+sind vor **Phase 03** fällig und stehen gebündelt in `README-spec.md` §9:
+
+1. Provider-Reihenfolge in Phase 03 — Nutzerpriorität (Bynara zuerst) oder Planreihenfolge?
+2. Local Models (Phase 08) — vor oder nach dem Acceptance-Run in Phase 11?
+3. Screenshot-Matrix (Phase 16) — vorbereiten oder erst wenn `adb` das Gerät sieht?
+4. Free-Tier-Key: welcher Provider (Bynara, OpenRouter, Groq)?
 
 ## After it is done
 
-Update this file to point at `T-017`, tick T-016 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
+Update this file to point at `T-018`, tick T-017 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
 
 ```bash
-scripts/step-commit.sh "T-016: Client API key generation, hashing and revocation"
+scripts/step-commit.sh "T-017: Request logging middleware"
 ```

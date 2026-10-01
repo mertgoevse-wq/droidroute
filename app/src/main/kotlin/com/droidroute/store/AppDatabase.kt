@@ -5,11 +5,13 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Room database for DroidRoute.
  *
- * Schema version 1: Initial schema with no migrations.
+ * Schema version 2: adds `client_keys` (T-016).
  * Every schema change MUST have a corresponding migration added.
  *
  * Entities:
@@ -18,6 +20,7 @@ import androidx.room.TypeConverters
  * - QuotaLedgerEntity: Time-windowed quota tracking
  * - UsageRecordEntity: Request/response logging
  * - RoutingAliasEntity: Model routing aliases
+ * - ClientKeyEntity: credentials DroidRoute issues to clients
  *
  * DAOs:
  * - ProviderDao
@@ -25,6 +28,7 @@ import androidx.room.TypeConverters
  * - QuotaLedgerDao
  * - UsageRecordDao
  * - RoutingAliasDao
+ * - ClientKeyDao
  */
 @Database(
     entities = [
@@ -32,9 +36,10 @@ import androidx.room.TypeConverters
         KeyEntity::class,
         QuotaLedgerEntity::class,
         UsageRecordEntity::class,
-        RoutingAliasEntity::class
+        RoutingAliasEntity::class,
+        ClientKeyEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,10 +48,46 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun quotaLedgerDao(): QuotaLedgerDao
     abstract fun usageRecordDao(): UsageRecordDao
     abstract fun routingAliasDao(): RoutingAliasDao
+    abstract fun clientKeyDao(): ClientKeyDao
 
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
+
+        /**
+         * 1 → 2 adds `client_keys` and touches nothing else.
+         *
+         * The builder below keeps `fallbackToDestructiveMigration()` as a
+         * backstop for a future version that forgets one, but this migration is
+         * here so that path is never taken for 2: dropping the table would
+         * delete the owner's provider keys and their usage history along with
+         * the new column-less table that was actually being added.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `client_keys` (
+                        `id` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `saltBase64` TEXT NOT NULL,
+                        `hashBase64` TEXT NOT NULL,
+                        `maskedValue` TEXT NOT NULL,
+                        `createdAtMs` INTEGER NOT NULL,
+                        `lastUsedAtMs` INTEGER,
+                        `revokedAtMs` INTEGER,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_client_keys_name` ON `client_keys` (`name`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_client_keys_revokedAtMs` ON `client_keys` (`revokedAtMs`)",
+                )
+            }
+        }
 
         /**
          * Get the database instance.
@@ -59,7 +100,8 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "droidroute.db"
                 )
-                    .fallbackToDestructiveMigration() // Version 1: no migrations yet
+                    .addMigrations(MIGRATION_1_2)
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance

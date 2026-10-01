@@ -1,0 +1,180 @@
+# T-016 — Client API key generation, hashing and revocation
+
+Task file: `plan/phase-01-core-server/T-016-client-api-keys.md`
+Date: 2026-10-01
+
+## Substitutions (AGENTS.md §4)
+
+The task names `security-audit` and `persistence-room`. Neither resolves on this
+machine — the resolution table maps them to plugins and skills that this
+runtime does not have (see the 58 entries `tools/check_skills.py` now reports as
+warnings). Precedent is D-015: no subagent-spawn tool exists here either.
+
+Two workstreams were run as file-disjoint strands and are named as such:
+
+| Strand | Role | Covering tool actually used |
+|---|---|---|
+| `implement` | production files | `android-permissions-security` (credential handling, log hygiene, IPC/permission review) |
+| `verify` | test files + the acceptance criteria | `testing-setup` |
+
+The skills the task names were not silently skipped and were not pretended to:
+the security review that `security-audit` stands for is applied by hand against
+docs/05-security.md and recorded criterion by criterion below.
+
+## Acceptance criteria
+
+### 1. "The plaintext key is returned once and is unrecoverable afterwards"
+
+**Met.** `ClientKeyService.mint()` returns the plaintext in a `CharArray` the
+caller owns and must wipe; nothing else ever receives it. What survives is a
+16-byte random salt and SHA-256(salt ‖ key). Proof that the row cannot give the
+key back — `thePlaintextIsNotRecoverableFromWhatTheStoreKeeps` checks that no
+field of the entity, rendered whole, contains the key; that the stored digest is
+not even the *unsalted* SHA-256 a reader could compare an offline guess against;
+and that it is the salted digest of the key it was made from.
+`listExposesNoVerifierMaterial` pins that the settings-facing summary carries no
+salt, no verifier and no plaintext.
+
+Masked display: `maskedValue` is stored at mint time because docs/05-security.md
+fixes the format as `first5••••last5` and T-102 lists keys long after the reveal.
+`theMaskFollowsTheDocsFormatAndRevealsOnlyTheEnds` pins the format and confirms
+the middle 21 characters are not in it.
+
+### 2. "A revoked key is rejected while other keys keep working"
+
+**Met.** `revokingOneKeyLeavesTheOthersWorking`,
+`revocationTakesEffectOnTheNextRequestWithoutAnyReload` (same process, same
+service, same clock — nothing reloaded between the two calls),
+`aRevokedKeyIsNotEvenACandidate`, `revokedAndForgedAreIndistinguishable`.
+
+Revocation is a filter in the `getActive()` query rather than a flag checked
+afterwards, so a revoked row never reaches the comparison loop.
+
+### 3. "`lastUsed` updates are visible in the UI within a minute of use"
+
+**Partly met, and the untestable half is named.** There is no UI yet — phase 07
+lands at T-091 — so "visible in the UI" cannot be exercised and is **not
+reported as passed**. What is proven here is the data half: `theFirstUseStampsTheKey`
+(null before, stamped after), `aBurstOfRequestsWritesOneStamp` (ten requests over
+thirty seconds produce exactly one write), `theStampIsWrittenAgainAfterTheWindow`
+(boundary inclusive at exactly 60 s), and `theThrottleNeverDelaysAcceptance`
+(throttling suppresses the write, never the acceptance). The throttle lives in
+the `WHERE` clause, so the bound is enforced by SQLite and not by Kotlin around
+it. T-102 inherits the UI half.
+
+## Verification (commands run verbatim)
+
+### `./gradlew :app:testDebugUnitTest --tests '*ClientKey*'`
+
+```
+com.droidroute.server.ClientKeyServiceTest tests/skipped/failures/errors = (30, 0, 0, 0)
+com.droidroute.store.ClientKeyDaoTest     tests/skipped/failures/errors = (11, 0, 11, 0)
+   11  java.lang.AssertionError: The Robolectric native runtime is not supported on Linux (aarch64)
+```
+
+**30 of 41 pass. The 11 that do not are blocked by the host, not by the code** —
+they are the same `AssertionError: The Robolectric native runtime is not
+supported on Linux (aarch64)` that blocks the pre-existing 50 DAO tests. See the
+T-005 entry in `status/ERRORS.md` for why: no published
+`nativeruntime-dist-compat` ships a `linux/aarch64` build. `ClientKeyDaoTest`
+runs on x86_64 CI and is reported here as **not executed**, never as passing.
+
+The split was a design choice, not a convenience: everything decidable about a
+credential store without SQLite — key format, one-time plaintext, comparison,
+revocation, the throttle, log hygiene — is in the pure-JVM half, which runs on
+every host including this one. The Room half covers the storage semantics the
+service delegates to.
+
+### `./gradlew :app:testDebugUnitTest` (regression)
+
+```
+TOTAL 250 tests, 61 failed
+   11  com.droidroute.store.ClientKeyDaoTest
+   10  com.droidroute.store.KeyDaoTest
+   10  com.droidroute.store.UsageRecordDaoTest
+    9  com.droidroute.store.RoutingAliasDaoTest
+    8  com.droidroute.store.ProviderDaoTest
+    8  com.droidroute.store.QuotaLedgerDaoTest
+    5  com.droidroute.store.CascadeDeleteTest
+--- causes ---
+   61  java.lang.AssertionError: The Robolectric native runtime is not supported on Linux (aarch64)
+```
+
+Green went 159 → 189. **All 61 failures share one cause** — no second failure
+mode was introduced. The pre-existing 50 are unchanged; the 11 new ones are
+`ClientKeyDaoTest`, blocked on this host for the reason above.
+
+### Gates
+
+```
+python3 tools/check_design_slop.py          → design gate clean — 48 file(s) scanned
+python3 tools/check_design_slop.py --self-test → self-test ok — 5 violations detected in the bad fixture, 0 in the good one
+python3 tools/check_plan_consistency.py     → plan is consistent — 208 tasks in 18 phases, nothing contradictory found
+scripts/preflight-secrets.sh                → preflight: no secrets detected
+```
+
+## The migration, verified rather than assumed
+
+`AppDatabase` goes to version 2. `fallbackToDestructiveMigration()` was already
+wired up and would have accepted the new table by **dropping it** — which takes
+the owner's provider keys and usage history with it. So `MIGRATION_1_2` is real.
+
+Its `CREATE TABLE` was not written from memory. `exportSchema` was switched on
+temporarily, kapt emitted the schema JSON, and the generated `createSql` for
+`client_keys` and both indices was compared against the hand-written statements:
+
+```
+CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL,
+ `saltBase64` TEXT NOT NULL, `hashBase64` TEXT NOT NULL, `maskedValue` TEXT NOT NULL,
+ `createdAtMs` INTEGER NOT NULL, `lastUsedAtMs` INTEGER, `revokedAtMs` INTEGER,
+ PRIMARY KEY(`id`))
+CREATE UNIQUE INDEX IF NOT EXISTS `index_client_keys_name` ON `${TABLE_NAME}` (`name`)
+CREATE INDEX IF NOT EXISTS `index_client_keys_revokedAtMs` ON `${TABLE_NAME}` (`revokedAtMs`)
+```
+
+Identical apart from `${TABLE_NAME}`, which is the substitution Room performs at
+runtime. `exportSchema` and the temporary `schemaLocation` argument were reverted;
+`app/build.gradle.kts` is unchanged in this commit. `ClientKeyDaoTest.migrationFromVersionOneKeepsExistingRows`
+exercises the upgrade itself, and its hand-built version-1 `providers` DDL is
+copied from the same generated schema.
+
+## Decisions taken inside the task
+
+- **Key alphabet: base62.** docs/05-security.md fixes the prefix and the length
+  (`dr_` + 32 characters) but not the alphabet. 62 symbols gives 32 × log2(62) ≈
+  190 bits. `SecureRandom.nextInt(62)` is used rather than `nextInt() % 62`,
+  which would bias the first 36 residues of a 2³² range.
+- **SHA-256, not a slow KDF.** The input is machine-generated at ~190 bits, so
+  iteration count buys nothing. This would be the wrong choice for a
+  user-chosen password and the entity's KDoc says so.
+- **Revocation is not deletion.** The row stays so the settings list can show
+  what was revoked and when.
+- **Names reject control characters.** The name reaches a log file; a newline in
+  it writes a second log line with content the namer chose.
+- **Plurality of error cases stays plural.** Unknown, revoked and forged keys
+  all produce `Rejected` — distinguishing them would confirm which names and
+  prefixes are real.
+
+## Scope note
+
+The task names two deliverables: the entity + DAO and the service. The gate in
+`AuthGate.kt` is **not** rewired to consult the store. `AuthGate` stays a pure
+function of a `ServerConfig` value and a header, which is what D-014 and D-015
+settled; wiring the store into the request path is T-022's work, where the admin
+surface and the key-protected routes are built. Nothing here anticipates it — the
+service's `verify()` is the call T-022 will make.
+
+## What a reviewer should look at
+
+1. `ClientKeyService.verify()` — the non-short-circuiting `or`. It is the reason
+   the key list is not a side channel, and nothing observable in a test pins it,
+   so it is worth a second pair of eyes.
+2. `maskedValue` — the one place a secret-derived string is persisted on
+   purpose.
+3. `MIGRATION_1_2` — verified against generated DDL, but it cannot execute on
+   this host; the Robolectric DAO test is what would have caught a mistake there.
+{"ts":"2026-10-01T17:17:08+00:00","task":"T-016","actor":"implement","level":"info","action":"implement","target":"ClientKeyEntity/ClientKeyDao/ClientKeyService","result":"created","extra":{"deliverables":3}}
+{"ts":"2026-10-01T17:17:08+00:00","task":"T-016","actor":"implement","level":"info","action":"schema","target":"AppDatabase v2 + MIGRATION_1_2","result":"verified against generated Room DDL","extra":{}}
+{"ts":"2026-10-01T17:17:09+00:00","task":"T-016","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*ClientKey*'","result":"30 pass / 11 blocked by host (Robolectric native runtime, no linux-aarch64)","extra":{}}
+{"ts":"2026-10-01T17:17:09+00:00","task":"T-016","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest","result":"250 tests, 61 failed - all one known cause; green 159 -> 189","extra":{}}
+{"ts":"2026-10-01T17:17:10+00:00","task":"T-016","actor":"verify","level":"info","action":"gate","target":"check_plan_consistency / check_design_slop / preflight-secrets","result":"pass","extra":{}}
