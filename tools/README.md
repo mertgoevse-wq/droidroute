@@ -6,7 +6,7 @@
 tools/
 ├── generate_plan.py       # writes plan/phase-*/T-*.md and plan/INDEX.md
 ├── check_links.py         # every relative markdown link resolves
-├── check_skills.py        # every plan role label resolves to an installed skill/plugin/MCP server
+├── check_skills.py        # every plan role label is mapped; gaps in this machine's tooling are reported
 ├── check_design_slop.py   # the design gate from docs/14 (with --self-test)
 ├── check_asset_gate.py    # self-test for the README artwork palette gate
 ├── generate_readme_assets.py  # drives the global media bridge for README artwork
@@ -25,7 +25,8 @@ python3 tools/generate_plan.py            # write all task files + INDEX.md
 python3 tools/generate_plan.py --check    # verify the files on disk match the data
 python3 tools/generate_plan.py --phase 6  # only phase 6
 python3 tools/check_links.py              # every relative markdown link resolves
-python3 tools/check_skills.py             # every role label resolves to something installed
+python3 tools/check_skills.py             # every role label is mapped; report what is not installed here
+python3 tools/check_skills.py --require-tools   # …and fail on it too (CI pins the full tool set)
 python3 tools/check_design_slop.py        # no banned aesthetic, no unmanaged value
 python3 tools/check_asset_gate.py         # the artwork palette gate still rejects a grey wash
 python3 tools/check_plan_consistency.py   # the whole set, plus ids, deps, counts and the code word

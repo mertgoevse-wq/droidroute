@@ -12,13 +12,13 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 | Source | Count |
 |---|---|
-| Global skills (`~/.claude/skills`) | 117 |
+| Global skills (`~/.claude/skills`) | 9 |
 | Project skills (`.claude/skills`) | 6 |
-| Plugins installed | 123 |
-| Marketplaces known | 7 |
-| Slash commands | 3 |
+| Plugins installed | 19 |
+| Marketplaces known | 3 |
+| Slash commands | 0 |
 | MCP servers discovered | 1 |
-| Design skill library entries | 64 |
+| Design skill library entries | 0 |
 | `npx skills` available | yes |
 
 ## Project skills (authoritative for this repository)
@@ -32,153 +32,43 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 ## Global skills by domain
 
-**android** (15): `android-cli`, `android-intent-security`, `android-profiler`, `camerax`, `display-glasses-with-jetpack-compose-glimmer`, `imagegen-frontend-mobile`, `leanback-to-compose-tv-migration`, `media3-cast-integration`, `migrate-xml-views-to-jetpack-compose`, `mobile-android-design`, `mobile-app-design`, `play-billing-library-version-upgrade`, `play-policy-insights`, `r8-analyzer`, `wear-compose-m3`
+**android** (2): `android-permissions-security`, `android-profiler`
 
-**ui-design** (24): `ai-trust-builders`, `colorize`, `craft`, `design-analysis`, `design-library`, `design-review`, `design-system`, `emil-design-eng`, `general-design-review`, `high-end-visual-design`, `layout`, `minimalist-ui`, `persuasive-ux`, `polish`, `quieter`, `redesign-existing-projects`, `stitch-design-taste`, `typeset`, `ux-heuristics-review`, `ux-personas`, `ux-research-methods`, `ux-storyboard`, `web-design-guidelines`, `writing-guidelines`
+**process** (2): `parallel-task`, `swarm-planner`
 
-**process** (16): `audit`, `autoresearch`, `flylab-autonomous-orchestrator`, `karpathy-audit`, `karpathy-diff`, `karpathy-refactor`, `karpathy-update`, `karpathy-wiki`, `low-effort-high-reward`, `pi-planning-with-files`, `planning-with-files`, `planning-with-files-ar`, `planning-with-files-de`, `planning-with-files-es`, `planning-with-files-zh`, `planning-with-files-zht`
+**backend** (1): `testing-setup`
 
-**security** (2): `ai-governors`, `restore-credentials`
-
-**backend** (2): `ml-kit-genai-prompt-api`, `testing-setup`
-
-**media** (11): `brandkit`, `higgsfield-brandkit`, `higgsfield-generate`, `higgsfield-marketplace-cards`, `higgsfield-product-photoshoot`, `higgsfield-soul-id`, `higgsfield-video-explainer`, `higgsfield-websites`, `higgsfield-youtube-thumbnail`, `image-to-code`, `imagegen-frontend-web`
-
-**other** (47): `accessibility`, `adapt`, `adaptive`, `agp-9-upgrade`, `ai-identifiers`, `ai-inputs`, `ai-tuners`, `ai-wayfinders`, `animate`, `appfunctions`, `bolder`, `clarify`, `cognitive-load-conversion`, `critique`, `delight`, `deploy-to-vercel`, `dieter-rams-principles`, `distill`, `double-diamond`, `edge-to-edge`, `empathy-mapping`, `engage-sdk-integration`, `feature-prioritization`, `full-output-enforcement`, `gpt-taste`, `impeccable`, `journey-mapping`, `like-wish-what-if`, `map-systems`, `media`, `natprd`, `navigation-3`, `navigation-event`, `optimize`, `overdrive`, `project-stage-detect`, `shape`, `start`, `styles`, `vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-optimize`, `vercel-react-best-practices`, `vercel-react-native-skills`, `vercel-react-view-transitions`, `verified-email`, `website`
+**other** (4): `adaptive`, `app-studio`, `graphify`, `natprd`
 
 ## Plugins
 
 | Plugin | Scope | Version |
 |---|---|---|
-| `frontend-design@claude-plugins-official` | user | fbe07fb6ce7d |
-| `skill-creator@claude-plugins-official` | user | fbe07fb6ce7d |
-| `superpowers@claude-plugins-official` | user | 6.4.1 |
 | `figma@claude-plugins-official` | user | 2.2.120 |
-| `code-review@claude-plugins-official` | user | fbe07fb6ce7d |
-| `context7@claude-plugins-official` | user | fbe07fb6ce7d |
-| `code-simplifier@claude-plugins-official` | user | 1.0.0 |
-| `playwright@claude-plugins-official` | user | fbe07fb6ce7d |
-| `github@claude-plugins-official` | user | fbe07fb6ce7d |
-| `claude-md-management@claude-plugins-official` | user | 1.0.0 |
-| `feature-dev@claude-plugins-official` | user | fbe07fb6ce7d |
-| `vercel@claude-plugins-official` | user | 0.50.0 |
+| `ecc@ecc` | user | 2.2.2 |
+| `mobile-app-builder@awesome-claude-code-plugins` | user | 1.0.0 |
+| `ui-designer@awesome-claude-code-plugins` | user | 1.0.0 |
+| `frontend-developer@awesome-claude-code-plugins` | user | 1.0.0 |
+| `frontend-design@claude-plugins-official` | user | ab024cdcfa7c |
+| `create-worktrees@awesome-claude-code-plugins` | user | 1.0.0 |
+| `commit-commands@claude-plugins-official` | user | ab024cdcfa7c |
+| `test-file@awesome-claude-code-plugins` | user | 1.0.0 |
+| `test-writer-fixer@awesome-claude-code-plugins` | user | 1.0.0 |
+| `documentation-generator@awesome-claude-code-plugins` | user | 1.0.0 |
+| `code-review@claude-plugins-official` | user | ab024cdcfa7c |
 | `security-guidance@claude-plugins-official` | user | 2.0.8 |
-| `typescript-lsp@claude-plugins-official` | user | 1.0.0 |
-| `claude-code-setup@claude-plugins-official` | user | 1.0.0 |
-| `pr-review-toolkit@claude-plugins-official` | user | fbe07fb6ce7d |
+| `rapid-prototyper@awesome-claude-code-plugins` | user | 1.0.0 |
 | `supabase@claude-plugins-official` | user | 0.1.15 |
-| `slack@claude-plugins-official` | user | 1.3.0 |
-| `chrome-devtools-mcp@claude-plugins-official` | user | 1.9.0 |
-| `brag@brag` | user | 0.4.0 |
-| `context-mode@context-mode` | user | 1.0.169 |
-| `commit-commands@claude-plugins-official` | user | fbe07fb6ce7d |
-| `hookify@claude-plugins-official` | user | fbe07fb6ce7d |
-| `playground@claude-plugins-official` | user | fbe07fb6ce7d |
-| `pm-toolkit@pm-skills` | user | 2.1.0 |
-| `pm-product-strategy@pm-skills` | user | 2.1.0 |
-| `pm-product-discovery@pm-skills` | user | 2.1.0 |
-| `pm-market-research@pm-skills` | user | 2.1.0 |
-| `pm-data-analytics@pm-skills` | user | 2.1.0 |
-| `pm-marketing-growth@pm-skills` | user | 2.1.0 |
-| `pm-go-to-market@pm-skills` | user | 2.1.0 |
-| `pm-execution@pm-skills` | user | 2.1.0 |
-| `pm-ai-shipping@pm-skills` | user | 2.1.0 |
-| `python-development@claude-code-workflows` | user | 1.2.3 |
-| `agent-orchestration@claude-code-workflows` | user | 1.2.2 |
-| `andrej-karpathy-skills@karpathy-skills` | user | 1.0.0 |
-| `code-refactoring@claude-code-workflows` | user | 1.2.1 |
-| `context-management@claude-code-workflows` | user | 1.2.1 |
-| `data-engineering@claude-code-workflows` | user | 1.3.2 |
-| `agent-teams@claude-code-workflows` | user | 1.0.3 |
-| `api-scaffolding@claude-code-workflows` | user | 1.2.3 |
-| `api-testing-observability@claude-code-workflows` | user | 1.2.1 |
-| `application-performance@claude-code-workflows` | user | 1.3.1 |
-| `arm-cortex-microcontrollers@claude-code-workflows` | user | 1.2.1 |
-| `avoid-ai-writing@claude-code-workflows` | user | 1.0.0 |
-| `backend-api-security@claude-code-workflows` | user | 1.2.1 |
-| `backend-development@claude-code-workflows` | user | 1.3.2 |
-| `before-you-build@claude-code-workflows` | user | 0.1.1 |
-| `block-no-verify@claude-code-workflows` | user | 1.0.1 |
-| `blockchain-web3@claude-code-workflows` | user | 1.2.3 |
-| `brand-landingpage@claude-code-workflows` | user | 1.0.1 |
-| `business-analytics@claude-code-workflows` | user | 1.2.3 |
-| `c4-architecture@claude-code-workflows` | user | 1.0.1 |
-| `cicd-automation@claude-code-workflows` | user | 1.2.3 |
-| `cloud-infrastructure@claude-code-workflows` | user | 1.3.2 |
-| `code-documentation@claude-code-workflows` | user | 1.2.1 |
-| `codebase-cleanup@claude-code-workflows` | user | 1.2.1 |
-| `comprehensive-review@claude-code-workflows` | user | 1.3.1 |
-| `conductor@claude-code-workflows` | user | 1.2.2 |
-| `content-marketing@claude-code-workflows` | user | 1.2.1 |
-| `customer-sales-automation@claude-code-workflows` | user | 1.2.1 |
-| `data-validation-suite@claude-code-workflows` | user | 1.2.1 |
-| `database-cloud-optimization@claude-code-workflows` | user | 1.2.1 |
-| `database-design@claude-code-workflows` | user | 1.2.1 |
-| `database-migrations@claude-code-workflows` | user | 1.2.1 |
-| `debugging-toolkit@claude-code-workflows` | user | 1.2.1 |
-| `dependency-management@claude-code-workflows` | user | 1.2.1 |
-| `deployment-strategies@claude-code-workflows` | user | 1.2.1 |
-| `deployment-validation@claude-code-workflows` | user | 1.2.1 |
-| `developer-essentials@claude-code-workflows` | user | 1.0.4 |
-| `dgx-spark-ops@claude-code-workflows` | user | 1.0.0 |
-| `distributed-debugging@claude-code-workflows` | user | 1.2.1 |
-| `documentation-generation@claude-code-workflows` | user | 1.2.3 |
-| `documentation-standards@claude-code-workflows` | user | 1.1.0 |
-| `dotnet-contribution@claude-code-workflows` | user | 1.0.2 |
-| `error-debugging@claude-code-workflows` | user | 1.2.1 |
-| `error-diagnostics@claude-code-workflows` | user | 1.2.1 |
-| `file-conversion@claude-code-workflows` | user | 1.0.0 |
-| `framework-migration@claude-code-workflows` | user | 1.3.2 |
-| `frontend-mobile-development@claude-code-workflows` | user | 1.2.3 |
-| `frontend-mobile-security@claude-code-workflows` | user | 1.2.1 |
-| `full-stack-orchestration@claude-code-workflows` | user | 1.3.1 |
-| `functional-programming@claude-code-workflows` | user | 1.2.1 |
-| `game-development@claude-code-workflows` | user | 1.2.3 |
-| `git-pr-workflows@claude-code-workflows` | user | 1.3.1 |
-| `hermes-tweet@claude-code-workflows` | user | 0.1.13 |
-| `hol-guard@claude-code-workflows` | user | 0.1.0 |
-| `hr-legal-compliance@claude-code-workflows` | user | 1.2.3 |
-| `incident-response@claude-code-workflows` | user | 1.3.2 |
-| `javascript-typescript@claude-code-workflows` | user | 1.2.3 |
-| `julia-development@claude-code-workflows` | user | 1.0.1 |
-| `jvm-languages@claude-code-workflows` | user | 1.2.1 |
-| `kubernetes-operations@claude-code-workflows` | user | 1.2.3 |
-| `llm-application-dev@claude-code-workflows` | user | 2.0.6 |
-| `llm-finetuning@claude-code-workflows` | user | 1.0.0 |
-| `machine-learning-ops@claude-code-workflows` | user | 1.2.2 |
-| `meigen-ai-design@claude-code-workflows` | user | 1.0.9 |
-| `multi-platform-apps@claude-code-workflows` | user | 1.3.1 |
-| `observability-monitoring@claude-code-workflows` | user | 1.2.3 |
-| `operating-kit@claude-code-workflows` | user | 1.0.0 |
-| `payment-processing@claude-code-workflows` | user | 1.2.3 |
-| `pensyve@claude-code-workflows` | user | 1.3.0 |
-| `performance-testing-review@claude-code-workflows` | user | 1.2.2 |
-| `plugin-eval@claude-code-workflows` | user | 0.1.1 |
-| `protect-mcp@claude-code-workflows` | user | 0.1.3 |
-| `quantitative-trading@claude-code-workflows` | user | 1.2.3 |
-| `reverse-engineering@claude-code-workflows` | user | 1.0.1 |
-| `security-compliance@claude-code-workflows` | user | 1.2.1 |
-| `seo-analysis-monitoring@claude-code-workflows` | user | 1.2.1 |
-| `seo-content-creation@claude-code-workflows` | user | 1.2.1 |
-| `seo-technical-optimization@claude-code-workflows` | user | 1.2.1 |
-| `shell-scripting@claude-code-workflows` | user | 1.2.3 |
-| `signed-audit-trails@claude-code-workflows` | user | 0.1.2 |
-| `skill-forge-essentials@claude-code-workflows` | user | 1.0.0 |
-| `social-publishing@claude-code-workflows` | user | 1.0.0 |
-| `superself@claude-code-workflows` | user | 1.0.0 |
-| `systems-programming@claude-code-workflows` | user | 1.2.3 |
-| `tdd-workflows@claude-code-workflows` | user | 1.3.1 |
-| `team-collaboration@claude-code-workflows` | user | 1.2.1 |
-| `ui-design@claude-code-workflows` | user | 1.0.5 |
-| `unit-testing@claude-code-workflows` | user | 1.2.1 |
-| `web-scripting@claude-code-workflows` | user | 1.2.1 |
-| `gemskills@b-open-io` | user | 0.0.71 |
+| `superpowers@claude-plugins-official` | user | 6.4.1 |
+| `agent-manager-skill@awesome-claude-code-plugins` | user | 0.1.0 |
+| `skill-creator@claude-plugins-official` | user | ab024cdcfa7c |
+| `ai-engineer@awesome-claude-code-plugins` | user | 1.0.0 |
 
-Known marketplaces: `b-open-io`, `brag`, `claude-code-workflows`, `claude-plugins-official`, `context-mode`, `karpathy-skills`, `pm-skills`
+Known marketplaces: `awesome-claude-code-plugins`, `claude-plugins-official`, `ecc`
 
-Slash commands: `/design`, `/design-interview`, `/design-skills`
+Slash commands: none
 
-Design library: 64 curated entries at `/home/mert/.claude/design-skill-library` (index present)
+Design library: 0 curated entries at `/home/mert/.claude/design-skill-library`
 
 ## MCP servers
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check that every role label in the plan resolves to something installed.
 
-    python3 tools/check_skills.py
+    python3 tools/check_skills.py            # labels are mapped; report gaps in tooling
+    python3 tools/check_skills.py --require-tools   # …and fail on a gap (CI)
 
 Three questions, three failure modes:
 
@@ -13,13 +14,23 @@ Three questions, three failure modes:
    silent no-op, which is worse than an error.)
 3. Does the table still earn its space — are there rows no task uses?
 
-Exit code 0 when the mapping is complete and installed, 1 otherwise.
+Question 1 is a property of *this repository* and always fails the run.
+Question 2 is a property of *the machine you are standing on*, and the same
+repository is used from machines with very different tool sets — a build agent
+inside a phone, a developer laptop, CI. Hard-failing on it means the gate is
+red on every reduced host, and a gate that is always red is a gate nobody
+reads. So a gap is reported by name, by default, and only fails under
+``--require-tools``, which is what CI runs.
+
+Exit code 0 when every label is mapped (and, with --require-tools, when every
+token is installed), 1 otherwise.
 Rows that no task uses are reported as warnings only: a label may be added
 ahead of the task that needs it.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import re
@@ -66,6 +77,14 @@ def load_installed() -> tuple[set[str], set[str], set[str]]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument(
+        "--require-tools",
+        action="store_true",
+        help="also fail when a mapped skill/plugin/MCP server is not installed here",
+    )
+    args = ap.parse_args()
+
     for path in (RESOLUTION, INVENTORY):
         if not path.exists():
             print(f"missing {path.relative_to(ROOT)} — run the scaffolding first")
@@ -82,6 +101,7 @@ def main() -> int:
             rows.setdefault(match.group(1), match.group(2))
 
     problems: list[str] = []
+    missing_tools: list[str] = []
 
     # 1 — every plan label has a row
     for label in sorted(used):
@@ -95,22 +115,32 @@ def main() -> int:
             continue
         seen.add((kind, name))
         if kind == "skill" and name not in skills:
-            problems.append(f"skill:`{name}` is referenced but not installed (see status/TOOLING.md)")
+            missing_tools.append(f"skill:`{name}` is referenced but not installed (see status/TOOLING.md)")
         elif kind == "plugin" and name not in plugins:
-            problems.append(f"plugin:`{name}` is referenced but not installed")
+            missing_tools.append(f"plugin:`{name}` is referenced but not installed")
         elif kind == "mcp" and name not in servers:
-            problems.append(f"mcp:`{name}` is referenced but not configured (inventory lists {len(servers)})")
+            missing_tools.append(f"mcp:`{name}` is referenced but not configured (inventory lists {len(servers)})")
 
     unused = sorted(set(rows) - set(used))
 
     for line in problems:
         print(f"FAIL  {line}")
+    for line in missing_tools:
+        print(f"{'FAIL' if args.require_tools else 'WARN'}  {line}")
     for label in unused:
         print(f"WARN  row `{label}` is not used by any task")
 
     if problems:
         print(f"\n{len(problems)} problem(s) in the skill resolution")
         return 1
+
+    if missing_tools:
+        verb = "problem" if args.require_tools else "tool(s) not installed on this machine"
+        print(
+            f"\n{len(missing_tools)} {verb}. Every role label is mapped, so the plan is "
+            f"intact; the agent must record which substitute it used for each affected task."
+        )
+        return 1 if args.require_tools else 0
 
     print(
         f"skill resolution ok — {len(used)} labels used, {len(rows)} rows, "
