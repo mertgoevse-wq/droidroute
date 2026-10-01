@@ -1,6 +1,5 @@
 package com.droidroute.server
 
-import com.droidroute.server.AuthGate.configureAuthGate
 import com.droidroute.server.routes.healthRoute
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -34,7 +33,20 @@ class ServerStartException(
 ) : IllegalStateException("Unable to bind DroidRoute to port ${port.value} (${bindMode.label})", cause)
 
 /** Embedded Ktor server lifecycle. Only the CIO server engine is used. */
-class HttpServer {
+class HttpServer(
+    /**
+     * Extra routes beyond /health, installed after the auth gate. Production
+     * passes none; a test uses it to stand in for the protocol surfaces and
+     * to observe whether — and when — a route handler ran.
+     */
+    private val routeInstaller: (io.ktor.server.routing.Routing.() -> Unit)? = null,
+    /**
+     * Receives every log line the auth gate writes, in its place. Production
+     * passes none; a test uses it to prove that no deny line carries key
+     * material — the same thing a log file would see.
+     */
+    private val authLogSink: (String) -> Unit = { },
+) {
     private var engine: EmbeddedServer<*, *>? = null
 
     @Synchronized
@@ -50,6 +62,10 @@ class HttpServer {
             install(ContentNegotiation) {
                 json(Json { encodeDefaults = true })
             }
+            // T-015: the request-time half of the auth floor, installed ahead of
+            // routing so a denial is answered before any handler runs. Reads the
+            // same ServerConfig the start-time floor (BindPolicy) evaluated.
+            installAuthGate(config, logLine = authLogSink)
             install(StatusPages) {
                 exception<Throwable> { call, _ ->
                     call.respond(
@@ -59,14 +75,12 @@ class HttpServer {
                 }
             }
             routing {
-                // Install auth gate before any routes
-                configureAuthGate(config)
-
                 healthRoute(
                     startedAtNanos = startedAtNanos,
                     port = Port(config.port),
                     bindMode = config.bindMode,
                 )
+                routeInstaller?.invoke(this)
             }
         }
 

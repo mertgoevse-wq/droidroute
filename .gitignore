@@ -67,3 +67,9 @@ Thumbs.db
 *.tmp
 *.orig
 *.rej
+
+# --- Host-specific build helpers (this ARM64 proot machine) ----------------
+# tools/aapt2-aarch64/ is assembled by its own build-aapt2.sh and referenced
+# through local.properties; the binaries are ~65 MB of ELF + unpacked .so files
+# that belong to the machine, not to the repository.
+tools/aapt2-aarch64/

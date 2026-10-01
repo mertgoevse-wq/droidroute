@@ -15,7 +15,7 @@ class HttpServerTest {
     fun healthRouteIncludesVersionUptimePortAndBindMode() {
         val port = freePort()
         val server = HttpServer()
-        server.start(Port(port), BindMode.LOCAL)
+        server.start(ServerConfig(port = port, bindMode = BindMode.LOCAL))
 
         try {
             val response = getHealth(port)
@@ -34,7 +34,7 @@ class HttpServerTest {
     fun stopReleasesTheListeningPortWithinOneSecond() {
         val port = freePort()
         val server = HttpServer()
-        server.start(Port(port), BindMode.LOCAL)
+        server.start(ServerConfig(port = port, bindMode = BindMode.LOCAL))
 
         getHealth(port).use { assertEquals(200, it.code) }
         server.stop()
@@ -52,7 +52,7 @@ class HttpServerTest {
         val port = freePort()
         ServerSocket(port).use {
             val error = try {
-                HttpServer().start(Port(port), BindMode.LOCAL)
+                HttpServer().start(ServerConfig(port = port, bindMode = BindMode.LOCAL))
                 null
             } catch (failure: ServerStartException) {
                 failure
@@ -73,11 +73,11 @@ class HttpServerTest {
     fun startingTwiceIsRejectedWhileRunning() {
         val port = freePort()
         val server = HttpServer()
-        server.start(Port(port), BindMode.LOCAL)
+        server.start(ServerConfig(port = port, bindMode = BindMode.LOCAL))
 
         try {
             val failure = try {
-                server.start(Port(freePort()), BindMode.LOCAL)
+                server.start(ServerConfig(port = freePort(), bindMode = BindMode.LOCAL))
                 null
             } catch (expected: IllegalStateException) {
                 expected
@@ -96,7 +96,7 @@ class HttpServerTest {
         server.stop()
         assertFalse(server.isRunning)
 
-        server.start(Port(freePort()), BindMode.LOCAL)
+        server.start(ServerConfig(port = freePort(), bindMode = BindMode.LOCAL))
         server.stop()
         server.stop()
         assertFalse(server.isRunning)

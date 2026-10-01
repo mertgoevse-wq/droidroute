@@ -1,17 +1,19 @@
 # Next Task
 
-**Resume here:** [`T-015 — Auth gate middleware`](../plan/phase-01-core-server/T-015-auth-gate-middleware.md)
+**Resume here:** [`T-016 — Client API key generation, hashing and revocation`](../plan/phase-01-core-server/T-016-client-api-keys.md)
 
 | | |
 |---|---|
 | Phase | 01 — Core server |
-| Depends on | T-014 |
+| Depends on | T-015, T-006 |
 | Parallel-safe | yes |
-| Est. agent time | 45–90 min |
+| Est. agent time | 50–100 min |
 
 ## Why this one
 
-T-014 hat den Auth-Floor durchgesetzt: `BindPolicy` kodiert die Matrix aus docs/05-security.md (local erlaubt none/api_key/oauth, lan und external nur mit Credential), `ServerController.start()` fragt sie **vor** `serverFactory()` und lehnt ab, ohne einen Socket zu berühren. Drei Bind-Modi existieren jetzt (`BindMode.LOCAL/LAN/EXTERNAL`), die Adresszuordnung liegt einmalig auf `BindMode.host`, und die Zustimmung für `EXTERNAL` ist in `ExternalConsentStore` persistiert (frisch installiert: nein). Was fehlt, ist die andere Hälfte: T-014 garantiert, dass ein **nicht gestarteter** Server ohne Credential nicht existiert — der gestartete Server beweist noch nichts, solange er auf jede Anfrage antwortet. Genau das ist T-015.
+T-015 hat den Auth-Floor auf der Anfragezeitseite geschlossen. `AuthGate.decide()` ist eine reine Funktion ohne Ktor-Typen, die Matrix aus `docs/02-protocols.md` liegt als `Decision` mit `Cause.MISSING`/`INVALID` vor, und die 401 bekommt den Dialekt der aufgerufenen Surface. Der Server installiert das Gate in `ApplicationCallPipeline.Plugins`, **vor** `routing { }` — der Integrationstest zählt, dass der Handler bei einer 401 nie gelaufen ist.
+
+Der Auth-Floor steht damit auf beiden Seiten: T-014 verhindert den *Start* ohne Credential, T-015 verhindert die *Antwort* ohne Credential. Was noch fehlt, ist das Substrat dazwischen — T-015 vergleicht gegen `ServerConfig.apiKey`, einen einzelnen konfigurierten String. Der Owner soll aber *named client keys* minten können, einzeln widerrufen, mit `lastUsed`. Genau das ist T-016.
 
 ## Before you start
 
@@ -23,27 +25,26 @@ python3 tools/check_plan_consistency.py           # plan, documents and tooling 
 scripts/preflight-secrets.sh
 ```
 
-Beachte beim Lesen von `status/ERRORS.md`:
+## Vier Dinge, die T-015 gelehrt hat
 
-- **T-012 adb-Eintrag (accepted-risk):** Jede Verification mit `adb` läuft auf diesem Host ins Leere, weil proot kein Gerät attached hat. Prüfe solche Kriterien auf JVM-Ebene und logge das ausdrücklich, statt sie als bestanden zu markieren.
-- **D-010 (Robolectric/ARM64):** reine JVM-Tests laufen, DAO-Tests nicht. Der Stand nach T-014 ist: **110 JVM-Tests grün, 67 Robolectric-Tests mit `UnsatisfiedLinkError`** — genau die 67 aus dem ERRORS-Eintrag, keine weiteren. Wenn die Zahl steigt, ist etwas Neues kaputt; wenn sie fällt, wurden Tests entfernt.
-- **DataStore-Instanz je Datei:** `SettingsDataStore.get(context)` ist der einzige zulässige Weg. `ExternalConsentStore` wird im Service über genau diesen Weg gebaut, nie mit einem zweiten `PreferenceDataStoreFactory` daneben.
-- **Media-Bridge-Quota:** `generate_image` war um 20:31Z mit HTTP 429 blockiert, und um 21:49Z war OmniRoute auf Port 20128 gar nicht erreichbar (`curl` → `http_code=000`). Für Code-Tasks irrelevant, aber vor jedem Bildversuch erneut prüfen.
+1. **Eine Kette von Ursachen ist eine Kette von Entscheidungen.** `Cause.MISSING` und `Cause.INVALID` dürfen nicht zusammenfallen, weil die Antwort dem Client damit sagt, *welchen* von zwei Fehlern er beheben muss. Dieselbe Regel gilt für T-016: ein widerrufener Key, ein unbekannter Key und ein leeres Feld sind drei Zustände mit drei verschiedenen Absichten, auch wenn am Ende alle drei ein 401 sind.
 
-## Drei Dinge, die T-014 gelehrt hat
+2. **Die Korrektheitsgrenze des Verifiers ist eine Zeitgrenze auf dieser Maschine.** `ApiKeyVerifier` cacht den Digest des erwarteten Keys und hält den `MessageDigest` pro Thread. Der Hot Path liegt damit bei ~100 µs statt ~12 ms. Für T-016 heißt das: **keine Zeitmessung gegen eine absolute Schwelle schreiben.** Auf diesem ARM64-proot-Host schwankt ein einzelner Loopback-Request um Zehnmillisekunden, und eine Messung, die den Host statt des Codes misst, ist ein Flake-Fabrikant.
 
-1. **Ein Zustand beweist keine Absicht.** `ServerState.Failed` heißt sowohl „Floor hat abgelehnt" als auch „Bind fehlgeschlagen". Die Tests zählen deshalb die Aufrufe von `serverFactory`: 0 bei einer Ablehnung, 1 bei einem gültigen Start. Ein Controller, der den Server erst baut und dann prüft, besteht die Zustands-Assertions und fällt hier durch.
-2. **Die Prüfreihenfolge ist eine Produktentscheidung.** Aktuell gilt: Credential-Floor zuerst, dann fehlender Key, dann external-Zustimmung. Der Grund steht in `BindPolicy.evaluate` — die Ablehnung soll das *erste* Ding nennen, das der Owner reparieren muss, nicht das dritte. T-015 darf diese Reihenfolge nicht still ändern; die Tests in `BindPolicyTest` pinnen sie.
-3. **Ein Test-Fixture, der die falsche Regel prüft, sieht aus wie ein Produktionsfehler.** Zwei Fixtures aus T-014 fielen so: die erlaubten Paare sind 7, nicht 9, und ein `EXTERNAL + API_KEY`-Fixture ohne Key läuft in `MISSING_API_KEY`, nicht in `EXTERNAL_CONSENT_MISSING`. Beides war ein Fehler im Test, nicht im Code — und die Reihenfolge-Entscheidung in Punkt 2 ist nur deshalb jetzt dokumentiert.
+   Das Muster, das T-015 verwendet hat und das T-016 übernehmen sollte: **paired sampling.** Dieselbe Operation wird abwechselnd gegen zwei Zustände gemessen (mit Gate / ohne Gate), und verglichen wird die Differenz der Summen. Alles, was auf beiden Seiten gleich ist — Socket, Client, Scheduler — fällt heraus. Ein einzelner Block pro Seite ist genau die Formel, die hier 5 ms statt 7 ms und beim zweiten Lauf 39 ms statt 46 ms ergab.
 
-## Was T-015 nicht wiederholen darf
+3. **Ein Test, der die falsche Einheit rechnet, sieht aus wie ein Performance-Bug.** `theVerifierItselfStaysWellUnderFiveMillis` teilte die verstrichenen Nanosekunden nur durch die Iterationszahl und erhielt damit Mikrosekunden *gesamt* — ein tausendfach zu großer Wert, der aussah wie eine 100-fache Budgetüberschreitung. Der echliche Durchschnitt waren 103 µs. Bevor eine Zeitmessung als Bug gemeldet wird: die Einheit nachrechnen und die Zahl gegen eine unabhängige Messung derselben Sache halten.
 
-Die Matrix ist in `BindPolicy` **nicht** zu duplizieren. Das Gate liest `ServerConfig.requireAuth()` — dieselbe Definition, die `BindPolicy` benutzt. Ein zweites `if (authMode == NONE)` im Middleware-Pfad wäre die erste Stelle, an der der Floor auseinanderlaufen kann.
+4. **Der kapt-Compiler lügt bei bestimmten Konstruktoren.** `ArrayDeque<String>(32)` ließ `kaptGenerateStubsDebugKotlin` mit `Could not load module <Error module>` abbrechen — ohne Zeilennummer, ohne Nennung des Konstruktors, konsistent reproduzierbar und durch keinen Neustart zu beheben. `ArrayDeque<String>()` an derselben Stelle kompiliert. Wenn dieser Fehler auftaucht: die suspects sind Kotlin-Konstrukte, die der 1.9-Fallback (den kapt bei Sprachversion 2.0 erzwingt) anders auflöst — nicht der Cache, nicht der Speicher, nicht `ThreadLocal`.
+
+## Was T-016 nicht wiederholen darf
+
+Der Vergleich in `ApiKeyVerifier.verify()` ist **request-seitig** und arbeitet gegen den Key, der gerade in `ServerConfig` steht. Die *persistierte* Form — gesalzen, im Vault, einzeln widerrufbar — ist eine eigene Schicht und gehört nach `vault/` und `store/`, nicht in den Verifier. `docs/05-security.md` trennt die beiden; wer die Grenze verwischt, baut entweder eine Abhängigkeit vom Store in den Request-Pfad oder umgekehrt.
 
 ## After it is done
 
-Update this file to point at `T-016`, tick T-015 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
+Update this file to point at `T-017`, tick T-016 in [`PROGRESS.md`](PROGRESS.md), and commit both in the same commit as the task:
 
 ```bash
-scripts/step-commit.sh "T-015: Auth gate middleware"
+scripts/step-commit.sh "T-016: Client API key generation, hashing and revocation"
 ```

@@ -83,6 +83,24 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - retry: Vor jedem Bildversuch `python3 tools/mcp_bridge.py call check_media_capabilities '{}'` laufen lassen und auf `omniroute_status: connected` **und** `image_generation.supported: true` pruefen. Erst danach `generate_image` aufrufen. Ein erfolgreicher Status-Check allein genügt nicht — die 429 kam bei connected/supported zustande.
 - evidence: `logs/chain.log`; `/tmp/quota_probe.log`; `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`
 
+### 2026-10-01 — kapt: `Could not load module <Error module>` ohne Zeilennummer (Workaround im Code)
+- status: workaround-in-code
+- task: T-015
+- symptom: `:app:kaptGenerateStubsDebugKotlin` bricht ab mit `e: Could not load module <Error module>` und ohne Datei oder Zeile. Konsistent reproduzierbar, nicht durch `./gradlew --stop`, Daemon-Kill oder Cache-Löschen behebbar, trat aber nur mit bestimmten Kotlin-Konstrukten auf.
+- cause: Der 1.9-Sprach-Fallback, den kapt bei Sprachversion 2.0 erzwingt (`w: Kapt currently doesn't support language version 2.0+. Falling back to 1.9.`), löst mindestens `ArrayDeque<String>(capacity)` anders auf als der 2.0-Compiler. `compileDebugKotlin` akzeptiert den Code; nur die Stub-Generation nicht.
+- action: Auf `ArrayDeque<String>()` umgestellt, statt die Kapazität im Konstruktor zu setzen. Damit baut `:app:compileDebugKotlin` und `:app:testDebugUnitTest` wieder sauber. Nicht am kapt-Setup gedreht, nicht die Version geändert.
+- lesson: Bei dieser Fehlermeldung ist zuerst der Kotlin-Ausdruck selbst der Verdächtige, nicht die Umgebung. `ThreadLocal.withInitial`, `@Synchronized` und ein anonymer `object` waren allesamt unschuldig — sie fielen im gleichen Durchlauf durch. Faustregel: eine Zeile ändern, neu bauen, weiter; nicht den Daemon neu starten.
+- evidence: `logs/tasks/T-015.log`; `git stash`-Bisect, 6 Zwischenstände
+
+### 2026-10-01 — Zeitmessungen auf diesem Host messen den Host, nicht den Code (accepted-risk)
+- status: accepted-risk
+- task: T-015
+- symptom: `aCorrectKeyIsVerifiedWithinFiveMillisOverhead` schlug mit "gate added 5ms" fehl (Budget 5ms) und mit "gate added 7ms" — die Ganzzahl war also echt übertrieben, aber nicht deterministisch reproduzierbar.
+- cause: Zwei getrennte Messblöcke (erst alle gated, dann alle ungated) auf einem ARM64-proot-Host mit ~40ms Grundlatenz pro Loopback-Request. Jede Laständerung zwischen den Blöcken landet vollständig auf einer Seite der Subtraktion; die Differenz von 5ms war Maschinenrauschen, nicht das Gate. Gegenprobe: SHA-256 braucht auf diesem Host 7-44 µs, nicht die 2-6 ms, die eine unaufgewärmte Einzelmessung suggerierte.
+- action: Auf **paired sampling** umgestellt: beide Varianten werden abwechselnd im selben Durchlauf gemessen, verglichen wird die Differenz der Summen. Drei Läufe hintereinander grün. Zusätzlich die Verifier-Messung repariert (siehe unten). Kein Schwellenwert abgesenkt.
+- lesson: Zwei Regeln, die über T-015 hinaus gelten. (1) Eine Zeitmessung gegen eine absolute Schwelle ist auf dieser Maschine ein Flake-Fabrikant — immer als Differenz gegen einen identischen, aber unveraenderten Zustand messen. (2) Ein Test kann die falsche Einheit rechnen und damit wie ein Performance-Bug aussehen: `theVerifierItselfStaysWellUnderFiveMillis` teilte Nanosekunden nur durch die Iterationszahl und rechnete so Mikrosekunden *gesamt* statt *pro Aufruf* — 103000 statt 103. Vor "die Performance ist kaputt" die Einheit nachrechnen und gegen eine unabhängige Messung halten.
+- evidence: `logs/tasks/T-015.log`; `/tmp/Bench4.java` (30B=7-10µs, 1KB=3-13µs, 64KB=44µs, getInstance=2µs)
+
 ## Resolved
 
 ### 2026-09-28 — Nothing yet

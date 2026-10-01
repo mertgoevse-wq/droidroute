@@ -1,6 +1,6 @@
 # Progress
 
-**Chain status:** in progress · **Tasks complete:** 14 / 208 · **Last commit:** T-014
+**Chain status:** in progress · **Tasks complete:** 15 / 208 · **Last commit:** T-015
 
 Updated in the same commit as every completed task. A task is ticked only when its acceptance criteria were verified and evidenced in `logs/tasks/`.
 
@@ -9,7 +9,7 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | Phase | Tasks | Focus | Status |
 |---|---|---|---|
 | [00 — Foundation](../plan/phase-00-foundation/) | T-001 … T-010 | repo hygiene, toolchain, scaffold, CI smoke | ✅ 10/10 |
-| [01 — Core server](../plan/phase-01-core-server/) | T-011 … T-023 | foreground service, Ktor, port, bind modes, vault | 🔨 4/13 |
+| [01 — Core server](../plan/phase-01-core-server/) | T-011 … T-023 | foreground service, Ktor, port, bind modes, vault | 🔨 5/13 |
 | [02 — Provider framework](../plan/phase-02-provider-framework/) | T-024 … T-036 | manifest registry, generic adapters, discovery, keys | ⬜ 0/13 |
 | [03 — Provider catalog](../plan/phase-03-provider-catalog/) | T-037 … T-054 | Tier 1 free gateways, Tier 2 majors, custom providers | ⬜ 0/18 |
 | [04 — Accounts & OAuth](../plan/phase-04-accounts-oauth/) | T-055 … T-065 | Google AI Pro, Perplexity Sonar, GitHub, HuggingFace | ⬜ 0/11 |
@@ -44,7 +44,8 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | T-011 | Ktor server bootstrap | c2ea716 |
 | T-012 | Service ↔ server wiring and lifecycle states | b336b57 |
 | T-013 | Configurable port with collision handling | cf11101 |
-| T-014 | Bind modes and the enforced auth floor | this commit |
+| T-014 | Bind modes and the enforced auth floor | 05ea58e |
+| T-015 | Auth gate middleware | this commit |
 
 ## Tooling inventory
 
@@ -58,7 +59,7 @@ Per-component detail lives in [`status/components/`](components/).
 
 | Component | State |
 |---|---|
-| core-server | 🔨 T-015 next (drei Bind-Modi mit erzwungenem Auth-Floor: nicht-lokal ohne Credential startet nicht, externe Bind braucht persistierte Zustimmung) |
+| core-server | 🔨 T-016 next (der Auth-Floor steht jetzt auf beiden Seiten: T-014 verhindert den Start ohne Credential, T-015 beantwortet jede Anfrage ohne Credential mit einer 401 im jeweiligen Protokoll-Dialekt) |
 | provider-layer | ⬜ not started |
 | accounts-oauth | ⬜ not started |
 | protocols | ⬜ not started |

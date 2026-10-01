@@ -147,7 +147,7 @@ class ServerController(
             }
 
             val candidate = serverFactory()
-            candidate.start(Port(config.port), config.bindMode)
+            candidate.start(config)
             server = candidate
             _state.value = ServerState.Running(config, clock())
         } catch (failure: ServerStartException) {

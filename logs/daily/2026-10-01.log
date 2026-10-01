@@ -1,0 +1,7 @@
+{"ts":"2026-10-01T12:05:56+00:00","task":"T-015","actor":"main","level":"info","action":"implement","target":"AuthGate.kt","result":"gate rewritten: pure decide() + Ktor interceptor, per-surface 401","extra":{}}
+{"ts":"2026-10-01T12:05:57+00:00","task":"T-015","actor":"main","level":"info","action":"fix","target":"AuthGate.kt","result":"finish() is a PipelineContext member, not an application import","extra":{}}
+{"ts":"2026-10-01T12:05:58+00:00","task":"T-015","actor":"main","level":"info","action":"fix","target":"AuthGate.kt","result":"MISSING/INVALID causes no longer collapse on a wrong-scheme header","extra":{}}
+{"ts":"2026-10-01T12:05:59+00:00","task":"T-015","actor":"main","level":"info","action":"fix","target":"AuthGate.kt","result":"native /v1/usage etc. no longer claimed by the OpenAI surface","extra":{}}
+{"ts":"2026-10-01T12:06:00+00:00","task":"T-015","actor":"main","level":"info","action":"perf","target":"ApiKeyVerifier","result":"thread-local digest + expected-key memo; hot path 100x cheaper","extra":{}}
+{"ts":"2026-10-01T12:06:04+00:00","task":"T-015","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest --tests '*AuthGate*'","result":"pass: 32 tests (20 decide + 12 http), 0 failures","extra":{}}
+{"ts":"2026-10-01T12:06:05+00:00","task":"T-015","actor":"verify","level":"info","action":"test","target":"./gradlew :app:testDebugUnitTest","result":"209 tests, 67 failed - all UnsatisfiedLinkError, the known D-010 Robolectric/ARM64 set, unchanged","extra":{}}
