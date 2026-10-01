@@ -210,6 +210,7 @@ def main() -> int:
         ["python3", "tools/check_skills.py"],
         ["python3", "tools/check_design_slop.py"],
         ["python3", "tools/check_design_slop.py", "--self-test"],
+        ["python3", "tools/check_asset_gate.py"],
     ):
         if not args.quiet:
             print(f"  → {' '.join(command)}")

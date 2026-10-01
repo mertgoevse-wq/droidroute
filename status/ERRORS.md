@@ -101,6 +101,19 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - lesson: Zwei Regeln, die über T-015 hinaus gelten. (1) Eine Zeitmessung gegen eine absolute Schwelle ist auf dieser Maschine ein Flake-Fabrikant — immer als Differenz gegen einen identischen, aber unveraenderten Zustand messen. (2) Ein Test kann die falsche Einheit rechnen und damit wie ein Performance-Bug aussehen: `theVerifierItselfStaysWellUnderFiveMillis` teilte Nanosekunden nur durch die Iterationszahl und rechnete so Mikrosekunden *gesamt* statt *pro Aufruf* — 103000 statt 103. Vor "die Performance ist kaputt" die Einheit nachrechnen und gegen eine unabhängige Messung halten.
 - evidence: `logs/tasks/T-015.log`; `/tmp/Bench4.java` (30B=7-10µs, 1KB=3-13µs, 64KB=44µs, getInstance=2µs)
 
+### 2026-10-01 — Bildgenerierung: Nano Banana wartet auf OAuth, FLUX liefert Grauschleier (open, Blocker für Assets)
+- status: open
+- task: tooling
+- symptom: Zwei getrennte Blockaden, beide außerhalb dieses Repositories.
+  1. **Google / Nano Banana 2:** `generate_image` mit `provider: google` -> `No Google credentials found for claude-media-bridge. Please run 'claude-media-bridge login'`. `check_media_capabilities` meldet `direct_google_oauth.authenticated: false` und `omniroute_fallback: unreachable` (Port 20128, `curl` -> `http_code=000`).
+  2. **Pollinations / FLUX:** erreichbar, aber zwei Mängel. Erstens HTTP 429 (`Per-user limit of 300 RPM`) und danach HTTP 402 bei `model: turbo`. Zweitens — der eigentliche Grund — die Palette: ein Prompt mit "almost pure black background" kam mit **mittlere Luminanz 77/255** zurück, gegen **14/255** bei der on-brand `hero.png`. Auch MD5/SHA laufen auf diesem Host langsam, das ist aber irrelevant; der Grauschleier ist ein Modellverhalten, keine Rauschfrage.
+- cause: (1) `claude-media-bridge` ist installiert und **aktuell** (v2.1.0, identisch zu `github.com/mertgoevse-wq/claude-media-bridge` HEAD) — es fehlt ausschließlich das Credential aus dem interaktiven `claude-media-bridge login`, den ein Agent nicht ausführen kann. (2) Das kostenlose Modell ignoriert die dunkle Palette und normalisiert auf Mittelgrau.
+- action: **Keine** Bilder mit korrigierter Palette nachgebaut und keine Platzhalter erzeugt. Stattdessen: die beiden generierten PNGs aus dem README **entfernt** (`hero.png` war zu 95,5 % leeres Schwarz, `architecture.png` zu 99,4 % ohne helle Pixel — beide lasen sich als Bild nichts) und eine **Palette-Gate** in `tools/generate_readme_assets.py` eingebaut, die washed-out Dateien löscht statt sie zu committen. `tools/check_asset_gate.py` testet das Gate gegen handgebaute Bilder mit exakt bekanntem Mittelwert und läuft in `check_plan_consistency.py` mit. Header und Mark bleiben SVG (siehe unten).
+- retry: Nach `claude-media-bridge login` einmal `python3 tools/generate_readme_assets.py --force` laufen lassen. Das Gate sagt Nein, wenn das Modell die Palette wieder ignoriert — dann ist es weiterhin FLUX und nicht Nano Banana.
+- lesson: Ein Prompt ist eine Bitte, keine Zusage. "Schwarz" im Prompt hat bei diesen Modellen keine Wirkung, und ohne Messung hätte man es nicht gemerkt — das Bild *sieht* man sich an, aber man *misst* es nicht. Zweitens: **kein Asset committen, das man nicht geprüft hat.** `hero.png` lag drei Commits im Repository, war aber faktisch ein schwarzes Rechteck.
+- **Warum Header und Mark SVG bleiben:** Ein 48-px-Mark muss exakt sein und bei jeder Grösse scharf bleiben. Ein Diffusionsmodell liefert das nicht, und ein unscharfes Logo ist keine Verbesserung gegenüber einem präzisen. Ausserdem diffen handgezeichnete SVGs sauber im Review. Die Nutzerentscheidung deckt sich damit: "Mark bleibt SVG, Banner wird generiert".
+- evidence: `python3 tools/mcp_bridge.py call check_media_capabilities '{}'`; Generierungsversuche unter `/tmp/gen/`; Luminanzmessung via `tools/check_asset_gate.py` gegen die alte `hero.png` (18,34)
+
 ## Resolved
 
 ### 2026-09-28 — Nothing yet

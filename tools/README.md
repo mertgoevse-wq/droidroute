@@ -8,6 +8,9 @@ tools/
 ├── check_links.py         # every relative markdown link resolves
 ├── check_skills.py        # every plan role label resolves to an installed skill/plugin/MCP server
 ├── check_design_slop.py   # the design gate from docs/14 (with --self-test)
+├── check_asset_gate.py    # self-test for the README artwork palette gate
+├── generate_readme_assets.py  # drives the global media bridge for README artwork
+├── mcp_bridge.py          # stdio client for the global claude-media-bridge server
 ├── check_plan_consistency.py  # composes the above and adds id/dep/count/doc invariants
 ├── plan_data/
 │   ├── common.py          # Task + Phase dataclasses, renderer input
@@ -24,6 +27,7 @@ python3 tools/generate_plan.py --phase 6  # only phase 6
 python3 tools/check_links.py              # every relative markdown link resolves
 python3 tools/check_skills.py             # every role label resolves to something installed
 python3 tools/check_design_slop.py        # no banned aesthetic, no unmanaged value
+python3 tools/check_asset_gate.py         # the artwork palette gate still rejects a grey wash
 python3 tools/check_plan_consistency.py   # the whole set, plus ids, deps, counts and the code word
 ```
 
@@ -49,3 +53,34 @@ Renumbering is forbidden: commit messages, status files and logs reference task 
 - `plan/INDEX.md` can never disagree with the folder contents — and CI enforces exactly that (`repo-hygiene.yml` → *Plan integrity*).
 
 Generated does not mean generic: every task's goal, steps, deliverables and acceptance criteria are written by hand in the phase data. The generator only stamps the structure.
+
+
+## README artwork
+
+`generate_readme_assets.py` drives the global `claude-media-bridge` MCP server through
+`mcp_bridge.py` and writes the result into `docs/assets/`.
+
+Every generated file passes a **palette gate** first: the design system wants a
+near-black panel, and the free image models reliably return a mid-grey wash instead —
+an explicitly "almost pure black" prompt still came back at a mean luminance of
+77/255 against the 14/255 of on-brand artwork. A file that fails the gate is deleted,
+not committed. A washed-out rectangle with a caption under it is worse than no picture,
+because it looks like the work and is not.
+
+The gate reads PNG with the standard library only (zlib plus the five PNG filters), so
+it runs on a PEP 668 host where Pillow cannot be installed. `check_asset_gate.py`
+tests it against hand-built images with a known exact mean, and runs as part of
+`check_plan_consistency.py`.
+
+The header and mark are **not** generated. A 48 px mark has to be exact and has to
+stay sharp when the README is viewed at any size; a diffusion model cannot do that,
+and a blurry logo is not an improvement on a precise one. They are hand-drawn SVG in
+the project's own tokens and diff cleanly in review.
+
+### When generation fails
+
+A 429 means the upstream quota is exhausted — wait for the reset and re-run. Do not
+substitute a stock image or a hand-made mockup. If the bridge reports
+`No Google credentials found`, run `claude-media-bridge login` once; that is what
+unlocks Nano Banana 2 (`gemini-3.1-flash-image`), the only provider here that honours
+the dark palette.

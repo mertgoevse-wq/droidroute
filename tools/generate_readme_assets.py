@@ -24,6 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 REPO = Path(__file__).resolve().parent.parent
 ASSETS = REPO / "docs" / "assets"
 BRIDGE_CLIENT = REPO / "tools" / "mcp_bridge.py"
@@ -92,6 +93,156 @@ def call_bridge(tool: str, args: dict) -> tuple[int, str]:
     return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
+# The palette gate --------------------------------------------------------------
+#
+# A prompt asking for "near-black" is a request, not a guarantee. FLUX and the
+# SD/LCM models behind the free provider reliably ignore it and return a mid-grey
+# wash: measured on 2026-10-01, an explicitly "almost pure black" prompt still
+# came back with a mean luminance of 77/255, against the 14/255 of the artwork
+# that actually matches docs/14 §4. A file that fails this gate is not written
+# into the repository — a washed-out rectangle with a caption under it is worse
+# than no picture, because it looks like the work and is not.
+#
+# The thresholds are deliberately loose on the dark side (a little lightening is
+# survivable) and strict on the washed-out side, because that is the failure mode
+# that actually occurs.
+
+MAX_MEAN_LUMA = 40   # 0-255; the design system wants a near-black panel
+MIN_MEAN_LUMA = 4    # fully black means the image failed to render at all
+
+
+def _png_luma(path: Path) -> float:
+    """Mean luminance of a PNG, decoded with nothing but the standard library.
+
+    Pillow is the obvious tool here and is deliberately not used: it cannot be
+    installed on a PEP 668 host without breaking the system Python, and a check
+    that only runs on some machines is a check that quietly does not run. PNG is
+    a container around zlib-compressed scanlines, so reading it is a few dozen
+    lines and no dependency.
+    """
+    import struct
+    import zlib
+
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+
+    pos, idat, width = 8, bytearray(), None
+    height = bit_depth = color_type = None
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos:pos + 4])
+        kind = data[pos + 4:pos + 8]
+        body = data[pos + 8:pos + 8 + length]
+        if kind == b"IHDR":
+            width, height, bit_depth, color_type = struct.unpack(">IIBB", body[:10])
+        elif kind == b"IDAT":
+            idat += body
+        elif kind == b"IEND":
+            break
+        pos += 12 + length
+
+    if width is None:
+        raise ValueError("no IHDR chunk")
+    if bit_depth != 8 or color_type not in (2, 6):
+        # 2 = truecolour, 6 = truecolour + alpha. Anything else needs unfiltering
+        # for a bit depth or channel layout this gate was not written for, and
+        # guessing would make the gate wrong in the direction that passes.
+        raise ValueError(f"unsupported PNG (depth {bit_depth}, colour type {color_type})")
+
+    channels = 3 if color_type == 2 else 4
+    stride = width * channels
+    raw = zlib.decompress(bytes(idat))
+    if len(raw) < (stride + 1) * height:
+        raise ValueError("truncated image data")
+
+    # Undo the per-scanline filters. Only the five standard PNG filter types.
+    out = bytearray(stride * height)
+    prev = bytearray(stride)
+    src = 0
+    for y in range(height):
+        filter_type = raw[src]
+        line = bytearray(raw[src + 1:src + 1 + stride])
+        src += stride + 1
+        if filter_type == 1:
+            for i in range(channels, stride):
+                line[i] = (line[i] + line[i - channels]) & 0xFF
+        elif filter_type == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 0xFF
+        elif filter_type == 3:
+            for i in range(stride):
+                left = line[i - channels] if i >= channels else 0
+                line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif filter_type == 4:
+            for i in range(stride):
+                a = line[i - channels] if i >= channels else 0
+                b = prev[i]
+                c = prev[i - channels] if i >= channels else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[i] = (line[i] + pred) & 0xFF
+        elif filter_type != 0:
+            raise ValueError(f"unknown PNG filter {filter_type}")
+        out[y * stride:(y + 1) * stride] = line
+        prev = line
+
+    # Sample on a grid: a 2000px poster is millions of pixels and stepping
+    # through every one of them in Python is slower than the generation itself.
+    step = max(1, min(width, height) // 300)
+    total = count = 0
+    for y in range(0, height, step):
+        row = y * stride
+        for x in range(0, width, step):
+            i = row + x * channels
+            total += 0.2126 * out[i] + 0.7152 * out[i + 1] + 0.0722 * out[i + 2]
+            count += 1
+    return total / count
+
+
+def luma(path: Path) -> float:
+    """Mean relative luminance of an image, 0-255."""
+    if path.suffix.lower() == ".png":
+        return _png_luma(path)
+    try:
+        from PIL import Image
+    except ImportError as error:
+        raise ValueError(
+            "reading a JPEG needs Pillow (pip install Pillow); "
+            "PNG is read without any dependency"
+        ) from error
+    img = Image.open(path).convert("RGB")
+    w, h = img.size
+    step = max(1, min(w, h) // 400)
+    pixels = img.load()
+    total = count = 0
+    for y in range(0, h, step):
+        for x in range(0, w, step):
+            r, g, b = pixels[x, y]
+            total += 0.2126 * r + 0.7152 * g + 0.0722 * b
+            count += 1
+    return total / count
+
+
+def palette_ok(path: Path) -> tuple[bool, str]:
+    """Whether an image is dark enough to belong to this design system."""
+    if not path.exists():
+        return False, "no file was written"
+    try:
+        mean = luma(path)
+    except Exception as error:  # noqa: BLE001 - any decode failure is a failed gate
+        return False, f"could not be read ({error})"
+    if mean > MAX_MEAN_LUMA:
+        return False, (
+            f"mean luminance {mean:.0f}/255 is above {MAX_MEAN_LUMA} — the model "
+            f"ignored the dark palette and returned a grey wash. Re-run with a "
+            f"provider that honours it (Nano Banana via `claude-media-bridge login`)."
+        )
+    if mean < MIN_MEAN_LUMA:
+        return False, f"mean luminance {mean:.0f}/255 is black — nothing was drawn"
+    return True, f"mean luminance {mean:.0f}/255"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="regenerate existing files")
@@ -130,11 +281,21 @@ def main() -> int:
                 "output_dir": str(ASSETS),
             },
         )
-        if rc == 0:
-            print(f"  ok   {spec['filename']}: {out[:120]}")
-        else:
+        if rc != 0:
             failures += 1
             print(f"  FAIL {spec['filename']}: {out[:400]}", file=sys.stderr)
+            continue
+
+        written = ASSETS / (spec["filename"] + ".png")
+        if not written.exists():
+            written = ASSETS / (spec["filename"] + ".jpg")
+        passed, why = palette_ok(written)
+        if not passed:
+            written.unlink(missing_ok=True)
+            failures += 1
+            print(f"  REJECT {spec['filename']}: {why}", file=sys.stderr)
+        else:
+            print(f"  ok   {spec['filename']}: {why}")
 
     if failures:
         print(
