@@ -50,6 +50,8 @@ Write with `scripts/log-step.sh` (shell) or the app's `LogWriter` (Kotlin). Both
 
 Key values, `Authorization` headers, cookies, session tokens, vault ciphertext, full MCP `env` blocks, personal data from the owner's documents. The redactor catches known patterns, but do not rely on it — do not pass a secret to the logger in the first place.
 
+The redactor rules live in two places that must stay equivalent: `Redactor.kt` (app) and the `redact()` sed in `scripts/log-step.sh` (shell). An `Authorization` or `x-api-key` header value is redacted in full whatever its length and in whatever case the header is spelled — a short value is just as much a credential as a long one. The value is taken up to the next `,`, `}`, `"` or newline, so the surrounding record stays readable. When you change one rule, change the other and prove they still agree.
+
 ## One deliberate exception
 
 The push outcome line in `chain.log` is appended after the commit it describes, so it stays uncommitted until the next commit. That is intentional: the alternative is rewriting history. Expect `git status` to show `M logs/chain.log` right after a push, and let the next task's commit include it.

@@ -31,6 +31,14 @@ done
 # --- redaction ---------------------------------------------------------------
 # Belt and braces: the tooling must never write a credential into a log that is
 # pushed to GitHub, even if a caller passes one by mistake.
+# The auth-header rule: the value is an arbitrary string, so the whole thing
+# goes whatever its length (an older rule required 8+ characters and let short
+# credentials through). The separator is required, or the word "Authorization"
+# in ordinary prose would be treated as a header and the rest of the sentence
+# eaten. The value stops at a comma, quote, brace or backslash; the backslash is
+# what keeps the escaped quotes of the assembled record intact. Header names are
+# spelled out case-insensitively because POSIX ERE has no inline (?-i) flag.
+# Keep this line equivalent to the regex in app/.../logging/Redactor.kt.
 redact() {
   sed -E \
     -e 's/(sk-[A-Za-z0-9_-]{8})[A-Za-z0-9_-]+/\1<redacted>/g' \
@@ -38,7 +46,7 @@ redact() {
     -e 's/(gho_[A-Za-z0-9]{6})[A-Za-z0-9]+/\1<redacted>/g' \
     -e 's/(AIza[A-Za-z0-9]{6})[A-Za-z0-9_-]+/\1<redacted>/g' \
     -e 's/(pplx-[A-Za-z0-9]{6})[A-Za-z0-9]+/\1<redacted>/g' \
-    -e 's/((Authorization|authorization|x-api-key)[^,}]{0,20}:?[[:space:]]*)[^"]{8,}/\1<redacted>/g' \
+    -e 's/(([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Xx]-[Aa][Pp][Ii]-[Kk][Ee][Yy])["\\]*[[:blank:]]*[:=][[:blank:]]*["\\]*)[^",}\\]+/\1<redacted>/g' \
     -e 's/"?(api[_-]?key|token|password|secret)"?[[:space:]]*[:=][[:space:]]*"[^"]{8,}"/"\1":"<redacted>"/g'
 }
 

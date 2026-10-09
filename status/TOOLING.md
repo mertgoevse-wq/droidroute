@@ -12,10 +12,10 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 | Source | Count |
 |---|---|
-| Global skills (`~/.claude/skills`) | 9 |
+| Global skills (`~/.claude/skills`) | 36 |
 | Project skills (`.claude/skills`) | 6 |
-| Plugins installed | 19 |
-| Marketplaces known | 3 |
+| Plugins installed | 22 |
+| Marketplaces known | 6 |
 | Slash commands | 0 |
 | MCP servers discovered | 1 |
 | Design skill library entries | 0 |
@@ -32,13 +32,15 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 ## Global skills by domain
 
-**android** (2): `android-permissions-security`, `android-profiler`
+**android** (9): `android-permissions-security`, `android-profiler`, `auditing-compose-performance`, `compose-kotlin-agent-skills`, `configuring-r8-for-compose`, `diagnosing-compose-stability`, `setting-up-compose-hotswan`, `stabilizing-compose-types`, `testing-compose-in-release-mode`
+
+**ui-design** (1): `optimizing-lazy-layouts`
 
 **process** (2): `parallel-task`, `swarm-planner`
 
 **backend** (1): `testing-setup`
 
-**other** (4): `adaptive`, `app-studio`, `graphify`, `natprd`
+**other** (23): `adaptive`, `app-studio`, `avoiding-subcomposition-pitfalls`, `choosing-derivedstateof`, `collecting-flows-safely`, `configuring-lazy-prefetch`, `debugging-recompositions`, `deferring-state-reads`, `enforcing-stability-in-ci`, `generating-baseline-profiles`, `graphify`, `iterating-with-ai-and-mcp`, `migrating-to-modifier-node`, `natprd`, `ordering-modifier-chains`, `preserving-state-across-reloads`, `tracing-recompositions-at-runtime`, `understanding-hot-reload-limits`, `understanding-stability-inference`, `using-efficient-effects`, `using-stability-analyzer-ide-plugin`, `using-strong-skipping-correctly`, `visualizing-recomposition-cascades`
 
 ## Plugins
 
@@ -49,22 +51,25 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 | `mobile-app-builder@awesome-claude-code-plugins` | user | 1.0.0 |
 | `ui-designer@awesome-claude-code-plugins` | user | 1.0.0 |
 | `frontend-developer@awesome-claude-code-plugins` | user | 1.0.0 |
-| `frontend-design@claude-plugins-official` | user | ab024cdcfa7c |
+| `frontend-design@claude-plugins-official` | user | d182ca456ca0 |
 | `create-worktrees@awesome-claude-code-plugins` | user | 1.0.0 |
-| `commit-commands@claude-plugins-official` | user | ab024cdcfa7c |
+| `commit-commands@claude-plugins-official` | user | d182ca456ca0 |
 | `test-file@awesome-claude-code-plugins` | user | 1.0.0 |
 | `test-writer-fixer@awesome-claude-code-plugins` | user | 1.0.0 |
 | `documentation-generator@awesome-claude-code-plugins` | user | 1.0.0 |
-| `code-review@claude-plugins-official` | user | ab024cdcfa7c |
-| `security-guidance@claude-plugins-official` | user | 2.0.8 |
+| `code-review@claude-plugins-official` | user | d182ca456ca0 |
+| `security-guidance@claude-plugins-official` | user | 2.0.9 |
 | `rapid-prototyper@awesome-claude-code-plugins` | user | 1.0.0 |
 | `supabase@claude-plugins-official` | user | 0.1.15 |
 | `superpowers@claude-plugins-official` | user | 6.4.1 |
 | `agent-manager-skill@awesome-claude-code-plugins` | user | 0.1.0 |
-| `skill-creator@claude-plugins-official` | user | ab024cdcfa7c |
+| `skill-creator@claude-plugins-official` | user | d182ca456ca0 |
 | `ai-engineer@awesome-claude-code-plugins` | user | 1.0.0 |
+| `chrisbanes-skills@chrisbanes-skills` | user | 2026.10.3 |
+| `android-review@android-review` | user | 1.8.0 |
+| `gradle-skills@gradle-skills` | user | 1.0.0 |
 
-Known marketplaces: `awesome-claude-code-plugins`, `claude-plugins-official`, `ecc`
+Known marketplaces: `android-review`, `awesome-claude-code-plugins`, `chrisbanes-skills`, `claude-plugins-official`, `ecc`, `gradle-skills`
 
 Slash commands: none
 

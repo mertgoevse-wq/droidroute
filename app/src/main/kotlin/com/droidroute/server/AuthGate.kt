@@ -434,6 +434,15 @@ fun Application.installAuthGate(
 
         val denial = decision as? AuthGate.Decision.Deny ?: return@intercept
 
+        // T-017: leave the cause where the request-log frame will find it. That
+        // frame finishes after this one and cannot see anything else — without
+        // this the record would say only "401" and lose the one field that
+        // separates "no credential" from "wrong credential".
+        //
+        // A *name* is passed, never the presented key: `Decision.Deny` does not
+        // carry it, so it has no path into this call.
+        call.markDenied(denial.cause.name)
+
         // Log before responding, and log the *class* of the failure only. The
         // presented key never reaches this line — it is not a parameter of
         // Decision.Deny, so it cannot leak here by accident either.

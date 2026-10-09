@@ -58,3 +58,4 @@
 {"ts":"2026-10-01T16:50:32+00:00","task":"chain","actor":"main","level":"info","action":"push","target":"git","result":"ok main@142ee23","extra":{}}
 {"ts":"2026-10-01T16:53:21+00:00","task":"chain","actor":"main","level":"info","action":"commit","target":"git","result":"0a60db2","extra":{"files":5}}
 {"ts":"2026-10-01T16:53:25+00:00","task":"chain","actor":"main","level":"info","action":"push","target":"git","result":"ok main@0a60db2","extra":{}}
+{"ts":"2026-10-03T19:27:51+00:00","task":"T-017","actor":"main","level":"info","action":"decide","target":"owner asked to delete prior local commits","result":"NOT executed: 46 commits incl. spec+CI+plan, all pushed to origin; rewrite/force-push forbidden by AGENTS.md 7. Asked for clarification.","extra":{}}

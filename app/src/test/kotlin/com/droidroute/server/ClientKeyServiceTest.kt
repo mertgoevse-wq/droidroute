@@ -47,6 +47,29 @@ class ClientKeyServiceTest {
 
     private fun plaintextOf(minted: MintedClientKey) = String(minted.plaintext)
 
+    /**
+     * Returns [key] with its **last** character replaced by a *different* one
+     * from the same [ALPHABET], so the result is guaranteed to differ from
+     * [key] in exactly one position.
+     *
+     * Do **not** "simplify" this to `key.dropLast(1) + "x"`. `ClientKeyService`
+     * mints from a 62-character base62 [ALPHABET] that *contains* `x`, so
+     * whenever the minted key already ends in `x` — one run in 62 — that
+     * expression rebuilds a string byte-identical to [key]. The verifier then
+     * correctly *accepts* it, and the test fails demanding `Rejected`, with a
+     * message that points at the verifier instead of at the test. The suite
+     * would go red at random intervals, which is far worse than no test at all.
+     *
+     * Replacing the final character with a character that is *known* to
+     * differ removes the dependency on which character the RNG happened to
+     * produce, so the tamper is real on every run.
+     */
+    private fun tampered(key: String): String {
+        val last = key.last()
+        val replacement = ALPHABET.first { it != last }
+        return key.dropLast(1) + replacement
+    }
+
     // === Acceptance criterion 1: returned once, unrecoverable afterwards ====
 
     @Test
@@ -74,7 +97,7 @@ class ClientKeyServiceTest {
         val key = plaintextOf(minted)
 
         assertTrue(service.verify(key) is ClientKeyVerification.Accepted)
-        assertEquals(ClientKeyVerification.Rejected, service.verify(key.dropLast(1) + "x"))
+        assertEquals(ClientKeyVerification.Rejected, service.verify(tampered(key)))
         assertEquals(ClientKeyVerification.Rejected, service.verify("dr_" + "0".repeat(32)))
     }
 

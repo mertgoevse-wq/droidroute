@@ -11,16 +11,53 @@
     "android-permissions-security",
     "android-profiler",
     "app-studio",
+    "auditing-compose-performance",
+    "avoiding-subcomposition-pitfalls",
+    "choosing-derivedstateof",
+    "collecting-flows-safely",
+    "compose-kotlin-agent-skills",
+    "configuring-lazy-prefetch",
+    "configuring-r8-for-compose",
+    "debugging-recompositions",
+    "deferring-state-reads",
+    "diagnosing-compose-stability",
+    "enforcing-stability-in-ci",
+    "generating-baseline-profiles",
     "graphify",
+    "iterating-with-ai-and-mcp",
+    "migrating-to-modifier-node",
     "natprd",
+    "optimizing-lazy-layouts",
+    "ordering-modifier-chains",
     "parallel-task",
+    "preserving-state-across-reloads",
+    "setting-up-compose-hotswan",
+    "stabilizing-compose-types",
     "swarm-planner",
-    "testing-setup"
+    "testing-compose-in-release-mode",
+    "testing-setup",
+    "tracing-recompositions-at-runtime",
+    "understanding-hot-reload-limits",
+    "understanding-stability-inference",
+    "using-efficient-effects",
+    "using-stability-analyzer-ide-plugin",
+    "using-strong-skipping-correctly",
+    "visualizing-recomposition-cascades"
   ],
   "global_skills_by_domain": {
     "android": [
       "android-permissions-security",
-      "android-profiler"
+      "android-profiler",
+      "auditing-compose-performance",
+      "compose-kotlin-agent-skills",
+      "configuring-r8-for-compose",
+      "diagnosing-compose-stability",
+      "setting-up-compose-hotswan",
+      "stabilizing-compose-types",
+      "testing-compose-in-release-mode"
+    ],
+    "ui-design": [
+      "optimizing-lazy-layouts"
     ],
     "process": [
       "parallel-task",
@@ -32,8 +69,27 @@
     "other": [
       "adaptive",
       "app-studio",
+      "avoiding-subcomposition-pitfalls",
+      "choosing-derivedstateof",
+      "collecting-flows-safely",
+      "configuring-lazy-prefetch",
+      "debugging-recompositions",
+      "deferring-state-reads",
+      "enforcing-stability-in-ci",
+      "generating-baseline-profiles",
       "graphify",
-      "natprd"
+      "iterating-with-ai-and-mcp",
+      "migrating-to-modifier-node",
+      "natprd",
+      "ordering-modifier-chains",
+      "preserving-state-across-reloads",
+      "tracing-recompositions-at-runtime",
+      "understanding-hot-reload-limits",
+      "understanding-stability-inference",
+      "using-efficient-effects",
+      "using-stability-analyzer-ide-plugin",
+      "using-strong-skipping-correctly",
+      "visualizing-recomposition-cascades"
     ]
   },
   "project_skills_dir": ".claude/skills",
@@ -97,7 +153,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "d182ca456ca0"
       ]
     },
     {
@@ -115,7 +171,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "d182ca456ca0"
       ]
     },
     {
@@ -151,7 +207,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "d182ca456ca0"
       ]
     },
     {
@@ -160,7 +216,7 @@
         "user"
       ],
       "versions": [
-        "2.0.8"
+        "2.0.9"
       ]
     },
     {
@@ -205,7 +261,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "d182ca456ca0"
       ]
     },
     {
@@ -216,12 +272,42 @@
       "versions": [
         "1.0.0"
       ]
+    },
+    {
+      "name": "chrisbanes-skills@chrisbanes-skills",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "2026.10.3"
+      ]
+    },
+    {
+      "name": "android-review@android-review",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.8.0"
+      ]
+    },
+    {
+      "name": "gradle-skills@gradle-skills",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
     }
   ],
   "marketplaces": [
+    "android-review",
     "awesome-claude-code-plugins",
+    "chrisbanes-skills",
     "claude-plugins-official",
-    "ecc"
+    "ecc",
+    "gradle-skills"
   ],
   "slash_commands": [],
   "design_library": {
@@ -244,5 +330,5 @@
   },
   "legacy_inventory_present": false,
   "claude_agents_global_dir": false,
-  "fingerprint": "3de897c8fd0a6029"
+  "fingerprint": "e92aa5ef04b98074"
 }

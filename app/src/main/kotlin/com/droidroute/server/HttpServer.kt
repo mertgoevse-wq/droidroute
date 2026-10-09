@@ -46,6 +46,12 @@ class HttpServer(
      * material — the same thing a log file would see.
      */
     private val authLogSink: (String) -> Unit = { },
+    /**
+     * Receives every finished request record, in place of the slf4j sink.
+     * Production passes none and gets slf4j; T-017's tests pass one to read
+     * exactly what a log file would see — the same seam [authLogSink] uses.
+     */
+    private val requestLogSink: (String) -> Unit = ::defaultRequestLog,
 ) {
     private var engine: EmbeddedServer<*, *>? = null
 
@@ -62,6 +68,11 @@ class HttpServer(
             install(ContentNegotiation) {
                 json(Json { encodeDefaults = true })
             }
+            // T-017: the request id and the one log line per request. Installed
+            // **before** the gate so it wraps it: interceptors on the same phase
+            // run in installation order, and a frame behind the gate would never
+            // see the 401 that the gate answers by finishing the pipeline.
+            installRequestIdPlugin(logLine = requestLogSink)
             // T-015: the request-time half of the auth floor, installed ahead of
             // routing so a denial is answered before any handler runs. Reads the
             // same ServerConfig the start-time floor (BindPolicy) evaluated.

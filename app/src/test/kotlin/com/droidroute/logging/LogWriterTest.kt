@@ -81,6 +81,70 @@ class LogWriterTest {
         writer.close()
     }
 
+    /**
+     * T-017 regression: a *short* credential planted in an `Authorization`
+     * header must leave no trace in a serialised log line.
+     *
+     * The redactor used to require eight characters, so `Bearer abc` — which
+     * is a perfectly ordinary, and perfectly secret, header value — survived
+     * into the file. The criterion is checked against the whole line, field by
+     * field, rather than by a substring spot check.
+     */
+    @Test
+    fun aShortCredentialIsAbsentFromTheSerialisedLine() = runBlocking {
+        val writer = newWriter()
+        // Example-shaped fixture: plausible header, no real credential.
+        val secret = "abc"
+        writer.log(
+            LogRecord.now(
+                task = "T-042",
+                actor = "implement",
+                level = LogLevel.INFO,
+                action = "run",
+                target = "curl -H \"Authorization: Bearer $secret\" https://example.invalid",
+                result = "Authorization: Bearer $secret rejected",
+            ),
+        )
+        writer.flush()
+        val line = File(tmp.root, "tasks/T-042.log").readText()
+
+        // The credential itself is gone from every field…
+        assertFalse("short credential leaked: $line", line.contains("Bearer $secret"))
+        assertFalse("short credential leaked: $line", line.contains(":$secret"))
+        // The surrounding structure is still intact, so the record still
+        // reads as the record it claims to be. (trimEnd: the file ends the line
+        // with a newline, which is not part of the record.)
+        assertTrue("the line lost its shape: $line", line.trimEnd().endsWith("\"extra\":{}}"))
+        assertTrue("nothing was redacted: $line", line.contains("<redacted>"))
+        assertTrue("the target was lost: $line", line.contains("https://example.invalid"))
+        writer.close()
+    }
+
+    /** The same criterion for the `x-api-key` header shape. */
+    @Test
+    fun aShortApiKeyHeaderIsAbsentFromTheSerialisedLine() = runBlocking {
+        val writer = newWriter()
+        val secret = "zq7"
+        writer.log(
+            LogRecord.now(
+                task = "T-042",
+                actor = "implement",
+                level = LogLevel.INFO,
+                action = "run",
+                target = "headers={x-api-key: $secret, accept: json}",
+                result = "pass",
+            ),
+        )
+        writer.flush()
+        val line = File(tmp.root, "tasks/T-042.log").readText()
+
+        assertFalse("short api key leaked: $line", line.contains(secret))
+        // The neighbouring field survives — redaction stops at the delimiter.
+        assertTrue("redaction ate the delimiter: $line", line.contains("accept: json"))
+        assertTrue("nothing was redacted: $line", line.contains("<redacted>"))
+        writer.close()
+    }
+
     @Test
     fun writesDoNotBlockTheCaller() = runBlocking {
         val writer = newWriter()
