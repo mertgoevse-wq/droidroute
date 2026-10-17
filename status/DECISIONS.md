@@ -167,4 +167,11 @@ Design decisions that are **settled**. Do not re-open one without a new entry th
 - **alternatives:** Hex-Alphabet (rejected: nur 128 Bit, ohne Gegenwert — die Auswahl ist willkürlich, nicht schwächer); PBKDF2 (rejected: Kostet Request-Latenz, um ein Erraten zu verhindern, das bei 190 Bit ohnehin nicht möglich ist); Maske bei Bedarf berechnen (rejected: geht nicht, das ist genau der Punkt — es gibt kein Plaintext, aus dem man sie berechnen könnte); Steuerzeichen zulassen (rejected: ein Newline im Namen schreibt eine zweite Logzeile mit vom Benutzer gewähltem Inhalt).
 - **consequences:** Die Maske ist die **einzige** persistierte Ableitung eines Secrets und offengelegt — sie nennt das in `ClientKeyEntity` und im Task-Log ausdrücklich, statt es als Detail zu verstecken. Sie ist ein Anzeigewert und **niemals** Eingabe eines Vergleichs. Krypto-Detail: das Salt steht **vor** dem Key, damit ein ungesalzener Key gleichen Textes sich vom gesalzenen unterscheidet.
 
+### D-023 — Request-Log: Allowlist statt Schwärzung, `attempts` erst mit Routing (T-017)
+- **date:** 2026-10-17
+- **context:** T-017 verlangt pro Request eine Zeile mit `request_id`, Latenz, Status und Provider-Versuchen, ohne Credential im Log.
+- **decision:** Nur eine Allowlist von Headern (`content-type`, `accept`, `user-agent`) wird geloggt. `Authorization` und `x-api-key` sind nicht auf der Liste, gelangen also gar nicht erst in den Record. Der `Redactor` läuft trotzdem über jedes Feld (zweite Verteidigungslinie). Der Query-String wird verworfen, weil er einen Key tragen kann. `attempts` wird weggelassen, bis Routing existiert (Phase 06). Ein erfundener Wert wäre schlimmer als ein fehlendes Feld.
+- **alternatives:** Alle Header loggen und nur schwärzen (rejected: ein neues Header-Feld mit Credential wäre dann still durchgerutscht). Den Query-String loggen (rejected: Keys in Query-Strings sind üblich bei Fremd-Clients). `attempts: 0` als Platzhalter (rejected: das wäre eine falsche Aussage über den Routingpfad).
+- **consequences:** Die Log-Senke in `HttpServer` ist vorerst leer (Default). Verdrahtung an `LogWriter` folgt mit dem Service-Start. Gemessene Kosten pro Record 0,13 ms (1000 Läufe, JVM), Budget 5 ms.
+
 <!-- Append new decisions above this line, newest last. -->

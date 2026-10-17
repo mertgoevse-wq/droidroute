@@ -37,6 +37,19 @@ Line-oriented JSON, one record per line, UTF-8, no trailing prose:
 
 Write with `scripts/log-step.sh` (shell) or the app's `LogWriter` (Kotlin). Both apply the same redactor and the same format, so human and machine logs are identical in shape.
 
+## Request records (T-017)
+
+Every HTTP request produces exactly one record, action `request`, task `chain`:
+
+```json
+{"ts":"...","task":"chain","actor":"main","level":"info","action":"request","target":"GET /health","result":"status=200","dur_ms":3,"extra":{"request_id":"<uuid>","headers":{"accept":"application/json"}}}
+```
+
+- `extra.request_id` matches the response header `x-droidroute-request-id`.
+- `extra.attempts` appears only once routing records provider attempts (phase 06). It is never written as a placeholder.
+- Only allowlisted headers are logged. The query string is never logged.
+- `level` is `error` for status 5xx, otherwise `info`.
+
 ## What must be logged
 
 - Start and end of every task, with the task id and the skills dispatched.

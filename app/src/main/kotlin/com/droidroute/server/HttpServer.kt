@@ -46,6 +46,8 @@ class HttpServer(
      * material — the same thing a log file would see.
      */
     private val authLogSink: (String) -> Unit = { },
+    /** Receives one record per request (T-017). Production passes none yet; wiring to LogWriter is later. */
+    private val requestLogSink: (com.droidroute.logging.LogRecord) -> Unit = { },
 ) {
     private var engine: EmbeddedServer<*, *>? = null
 
@@ -62,6 +64,9 @@ class HttpServer(
             install(ContentNegotiation) {
                 json(Json { encodeDefaults = true })
             }
+            // T-017: the request id and per-request log record. Installed before the
+            // gate so a 401 is traceable like any other answer.
+            install(requestIdPlugin(requestLogSink))
             // T-015: the request-time half of the auth floor, installed ahead of
             // routing so a denial is answered before any handler runs. Reads the
             // same ServerConfig the start-time floor (BindPolicy) evaluated.
