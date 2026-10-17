@@ -41,6 +41,20 @@ The task file suggests skills; you may substitute, but never go below two parall
 3. Run every command in the task's **Verification** block verbatim and paste the raw output into the log.
 4. Tick acceptance boxes only for criteria you actually observed passing.
 
+## Skill results go into the repository
+
+A skill's output is not finished until it is in the repository. For each workstream, the result lands in exactly one of:
+
+| Result | Where it goes |
+|---|---|
+| code or tests | the task's own files, in the same commit |
+| a documented behaviour that changed | `docs/` (same commit) |
+| a finding that is not fixed now | `status/ERRORS.md` with the reproduction |
+| a settled choice (skill substitution, design call) | `status/DECISIONS.md` |
+| the evidence | `logs/tasks/T-0xx.log` via `scripts/log-step.sh` |
+
+Log one line per skill that contributed: `scripts/log-step.sh T-0xx "skill-result" "<skill-name>" "<what it changed or found>" --actor main`. A skill that produced advice but no file, log line or decision did not take effect.
+
 ## Close
 
 ```bash

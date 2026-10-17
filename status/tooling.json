@@ -8,32 +8,178 @@
   "global_skills_dir": "/home/mert/.claude/skills",
   "global_skills": [
     "adaptive",
+    "agent-browser",
     "android-permissions-security",
     "android-profiler",
     "app-studio",
+    "auditing-compose-performance",
+    "avoiding-subcomposition-pitfalls",
+    "capturing-screenshots-and-screenrecord",
+    "cdx",
+    "choosing-derivedstateof",
+    "claude-api",
+    "claudroide-resume",
+    "collecting-flows-safely",
+    "compose-kotlin-agent-skills",
+    "computer-use",
+    "configuring-lazy-prefetch",
+    "configuring-r8-for-compose",
+    "connecting-to-devices",
+    "debugging-recompositions",
+    "deferring-state-reads",
+    "design-library",
+    "design-md",
+    "diagnosing-bugs",
+    "diagnosing-compose-stability",
+    "enforcing-stability-in-ci",
+    "enhance-prompt",
+    "extracting-logs-with-logcat",
+    "find-skills",
+    "generating-baseline-profiles",
     "graphify",
+    "grill-me",
+    "improve-codebase-architecture",
+    "improve-prompt",
+    "installing-and-managing-apps",
+    "iterating-with-ai-and-mcp",
+    "karpathy-guidelines",
+    "karpathy-llm-wiki",
+    "kotlin-tooling-agp9-migration",
+    "mcp-builder",
+    "migrating-to-modifier-node",
     "natprd",
+    "optimizing-lazy-layouts",
+    "ordering-modifier-chains",
     "parallel-task",
+    "preserving-state-across-reloads",
+    "react-vite-dashboard",
+    "remotion",
+    "running-instrumented-tests-via-adb",
+    "scripting-adb-for-ci",
+    "setting-up-compose-hotswan",
+    "shadcn-ui",
+    "site-md",
+    "skill-creator",
+    "stabilizing-compose-types",
+    "stitch-code-to-design",
+    "stitch-extract-design-md",
+    "stitch-extract-static-html",
+    "stitch-generate-design",
+    "stitch-loop",
+    "stitch-manage-design-system",
+    "stitch-react-components",
+    "stitch-react-native",
+    "stitch-upload-to-stitch",
     "swarm-planner",
-    "testing-setup"
+    "taste-design",
+    "tdd",
+    "testing-compose-in-release-mode",
+    "testing-setup",
+    "to-spec",
+    "tracing-recompositions-at-runtime",
+    "triage",
+    "understanding-hot-reload-limits",
+    "understanding-stability-inference",
+    "using-efficient-effects",
+    "using-stability-analyzer-ide-plugin",
+    "using-strong-skipping-correctly",
+    "vibe-security",
+    "vibe-to-agentic-framework",
+    "visualizing-recomposition-cascades",
+    "writing-guidelines"
   ],
   "global_skills_by_domain": {
     "android": [
       "android-permissions-security",
-      "android-profiler"
+      "android-profiler",
+      "auditing-compose-performance",
+      "compose-kotlin-agent-skills",
+      "configuring-r8-for-compose",
+      "diagnosing-compose-stability",
+      "kotlin-tooling-agp9-migration",
+      "setting-up-compose-hotswan",
+      "stabilizing-compose-types",
+      "testing-compose-in-release-mode"
+    ],
+    "ui-design": [
+      "design-library",
+      "design-md",
+      "karpathy-guidelines",
+      "mcp-builder",
+      "optimizing-lazy-layouts",
+      "shadcn-ui",
+      "stitch-code-to-design",
+      "stitch-extract-design-md",
+      "stitch-generate-design",
+      "stitch-manage-design-system",
+      "taste-design",
+      "writing-guidelines"
     ],
     "process": [
+      "karpathy-llm-wiki",
       "parallel-task",
       "swarm-planner"
     ],
+    "security": [
+      "vibe-security"
+    ],
     "backend": [
+      "claude-api",
       "testing-setup"
     ],
     "other": [
       "adaptive",
+      "agent-browser",
       "app-studio",
+      "avoiding-subcomposition-pitfalls",
+      "capturing-screenshots-and-screenrecord",
+      "cdx",
+      "choosing-derivedstateof",
+      "claudroide-resume",
+      "collecting-flows-safely",
+      "computer-use",
+      "configuring-lazy-prefetch",
+      "connecting-to-devices",
+      "debugging-recompositions",
+      "deferring-state-reads",
+      "diagnosing-bugs",
+      "enforcing-stability-in-ci",
+      "enhance-prompt",
+      "extracting-logs-with-logcat",
+      "find-skills",
+      "generating-baseline-profiles",
       "graphify",
-      "natprd"
+      "grill-me",
+      "improve-codebase-architecture",
+      "improve-prompt",
+      "installing-and-managing-apps",
+      "iterating-with-ai-and-mcp",
+      "migrating-to-modifier-node",
+      "natprd",
+      "ordering-modifier-chains",
+      "preserving-state-across-reloads",
+      "react-vite-dashboard",
+      "remotion",
+      "running-instrumented-tests-via-adb",
+      "scripting-adb-for-ci",
+      "site-md",
+      "skill-creator",
+      "stitch-extract-static-html",
+      "stitch-loop",
+      "stitch-react-components",
+      "stitch-react-native",
+      "stitch-upload-to-stitch",
+      "tdd",
+      "to-spec",
+      "tracing-recompositions-at-runtime",
+      "triage",
+      "understanding-hot-reload-limits",
+      "understanding-stability-inference",
+      "using-efficient-effects",
+      "using-stability-analyzer-ide-plugin",
+      "using-strong-skipping-correctly",
+      "vibe-to-agentic-framework",
+      "visualizing-recomposition-cascades"
     ]
   },
   "project_skills_dir": ".claude/skills",
@@ -52,7 +198,7 @@
         "user"
       ],
       "versions": [
-        "2.2.120"
+        "2.2.157"
       ]
     },
     {
@@ -97,7 +243,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "ea10b213686c"
       ]
     },
     {
@@ -115,7 +261,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "ea10b213686c"
       ]
     },
     {
@@ -151,7 +297,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "ea10b213686c"
       ]
     },
     {
@@ -160,7 +306,7 @@
         "user"
       ],
       "versions": [
-        "2.0.8"
+        "2.0.14"
       ]
     },
     {
@@ -178,7 +324,7 @@
         "user"
       ],
       "versions": [
-        "0.1.15"
+        "0.1.16"
       ]
     },
     {
@@ -187,7 +333,7 @@
         "user"
       ],
       "versions": [
-        "6.4.1"
+        "7.0.0"
       ]
     },
     {
@@ -205,7 +351,7 @@
         "user"
       ],
       "versions": [
-        "ab024cdcfa7c"
+        "ea10b213686c"
       ]
     },
     {
@@ -216,12 +362,289 @@
       "versions": [
         "1.0.0"
       ]
+    },
+    {
+      "name": "chrisbanes-skills@chrisbanes-skills",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "2026.10.3"
+      ]
+    },
+    {
+      "name": "android-review@android-review",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.8.0"
+      ]
+    },
+    {
+      "name": "gradle-skills@gradle-skills",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "claude-code-setup@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "pr-review-toolkit@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ea10b213686c"
+      ]
+    },
+    {
+      "name": "code-simplifier@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "context7@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ea10b213686c"
+      ]
+    },
+    {
+      "name": "plugin-dev@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ea10b213686c"
+      ]
+    },
+    {
+      "name": "hookify@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ea10b213686c"
+      ]
+    },
+    {
+      "name": "brag@brag",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.4.0"
+      ]
+    },
+    {
+      "name": "prompt-improver@severity1-marketplace",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.6.3"
+      ]
+    },
+    {
+      "name": "playwright@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "7d7dbbd9bc87-be1b3418"
+      ]
+    },
+    {
+      "name": "github@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ea10b213686c-0e62e4cb"
+      ]
+    },
+    {
+      "name": "typescript-lsp@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "security-guidance@awesome-claude-code-plugins",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "code-review-16urls@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.2.0-4bb30dadfc27"
+      ]
+    },
+    {
+      "name": "code-modernization@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "ca08d5e47d64-c08d297a"
+      ]
+    },
+    {
+      "name": "serena@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1aa8f02ec832-534bf62f"
+      ]
+    },
+    {
+      "name": "ralph-loop@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0-ea10b213686c"
+      ]
+    },
+    {
+      "name": "stitch-build@google-labs-code-stitch-skills",
+      "scopes": [
+        "project",
+        "user"
+      ],
+      "versions": [
+        "1.0.0",
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "stitch-design@google-labs-code-stitch-skills",
+      "scopes": [
+        "project",
+        "user"
+      ],
+      "versions": [
+        "1.0.0",
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "stitch-utilities@google-labs-code-stitch-skills",
+      "scopes": [
+        "project",
+        "user"
+      ],
+      "versions": [
+        "1.0.0",
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "claude-md-management@anthropic-plugin-directory",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0-ea10b213686c"
+      ]
+    },
+    {
+      "name": "cloudflare@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
+    },
+    {
+      "name": "hyperframes@claude-plugins-official",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.8.61"
+      ]
+    },
+    {
+      "name": "token-weather@claude-code-playground-mods",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "blast-radius@claude-code-playground-mods",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "replay-theater@claude-code-playground-mods",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "0.1.0"
+      ]
+    },
+    {
+      "name": "backend-architect@awesome-claude-code-plugins",
+      "scopes": [
+        "user"
+      ],
+      "versions": [
+        "1.0.0"
+      ]
     }
   ],
   "marketplaces": [
+    "android-review",
     "awesome-claude-code-plugins",
+    "brag",
+    "chrisbanes-skills",
+    "claude-code-playground-mods",
+    "claude-hud",
     "claude-plugins-official",
-    "ecc"
+    "ecc",
+    "google-labs-code-stitch-skills",
+    "gradle-skills",
+    "severity1-marketplace",
+    "superpowers-marketplace",
+    "thedotmack"
   ],
   "slash_commands": [],
   "design_library": {
@@ -240,9 +663,39 @@
         "has_args": false,
         "url_host": null
       }
+    ],
+    "gemini": [
+      {
+        "name": "gemini",
+        "scope": "user",
+        "transport": "stdio",
+        "env_keys": [],
+        "has_args": true,
+        "url_host": null
+      }
+    ],
+    "stitch": [
+      {
+        "name": "stitch",
+        "scope": "user",
+        "transport": "http",
+        "env_keys": [],
+        "has_args": false,
+        "url_host": "stitch.googleapis.com"
+      }
+    ],
+    "google-cloud-cli": [
+      {
+        "name": "google-cloud-cli",
+        "scope": "user",
+        "transport": "http",
+        "env_keys": [],
+        "has_args": false,
+        "url_host": "cloudcli.googleapis.com"
+      }
     ]
   },
   "legacy_inventory_present": false,
   "claude_agents_global_dir": false,
-  "fingerprint": "3de897c8fd0a6029"
+  "fingerprint": "30c4d442e4613ffe"
 }

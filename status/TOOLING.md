@@ -12,12 +12,12 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 | Source | Count |
 |---|---|
-| Global skills (`~/.claude/skills`) | 9 |
+| Global skills (`~/.claude/skills`) | 80 |
 | Project skills (`.claude/skills`) | 6 |
-| Plugins installed | 19 |
-| Marketplaces known | 3 |
+| Plugins installed | 48 |
+| Marketplaces known | 13 |
 | Slash commands | 0 |
-| MCP servers discovered | 1 |
+| MCP servers discovered | 4 |
 | Design skill library entries | 0 |
 | `npx skills` available | yes |
 
@@ -32,39 +32,72 @@ Rules and precedence: [handbooks/08-tooling-discovery.md](../handbooks/08-toolin
 
 ## Global skills by domain
 
-**android** (2): `android-permissions-security`, `android-profiler`
+**android** (10): `android-permissions-security`, `android-profiler`, `auditing-compose-performance`, `compose-kotlin-agent-skills`, `configuring-r8-for-compose`, `diagnosing-compose-stability`, `kotlin-tooling-agp9-migration`, `setting-up-compose-hotswan`, `stabilizing-compose-types`, `testing-compose-in-release-mode`
 
-**process** (2): `parallel-task`, `swarm-planner`
+**ui-design** (12): `design-library`, `design-md`, `karpathy-guidelines`, `mcp-builder`, `optimizing-lazy-layouts`, `shadcn-ui`, `stitch-code-to-design`, `stitch-extract-design-md`, `stitch-generate-design`, `stitch-manage-design-system`, `taste-design`, `writing-guidelines`
 
-**backend** (1): `testing-setup`
+**process** (3): `karpathy-llm-wiki`, `parallel-task`, `swarm-planner`
 
-**other** (4): `adaptive`, `app-studio`, `graphify`, `natprd`
+**security** (1): `vibe-security`
+
+**backend** (2): `claude-api`, `testing-setup`
+
+**other** (52): `adaptive`, `agent-browser`, `app-studio`, `avoiding-subcomposition-pitfalls`, `capturing-screenshots-and-screenrecord`, `cdx`, `choosing-derivedstateof`, `claudroide-resume`, `collecting-flows-safely`, `computer-use`, `configuring-lazy-prefetch`, `connecting-to-devices`, `debugging-recompositions`, `deferring-state-reads`, `diagnosing-bugs`, `enforcing-stability-in-ci`, `enhance-prompt`, `extracting-logs-with-logcat`, `find-skills`, `generating-baseline-profiles`, `graphify`, `grill-me`, `improve-codebase-architecture`, `improve-prompt`, `installing-and-managing-apps`, `iterating-with-ai-and-mcp`, `migrating-to-modifier-node`, `natprd`, `ordering-modifier-chains`, `preserving-state-across-reloads`, `react-vite-dashboard`, `remotion`, `running-instrumented-tests-via-adb`, `scripting-adb-for-ci`, `site-md`, `skill-creator`, `stitch-extract-static-html`, `stitch-loop`, `stitch-react-components`, `stitch-react-native`, `stitch-upload-to-stitch`, `tdd`, `to-spec`, `tracing-recompositions-at-runtime`, `triage`, `understanding-hot-reload-limits`, `understanding-stability-inference`, `using-efficient-effects`, `using-stability-analyzer-ide-plugin`, `using-strong-skipping-correctly`, `vibe-to-agentic-framework`, `visualizing-recomposition-cascades`
 
 ## Plugins
 
 | Plugin | Scope | Version |
 |---|---|---|
-| `figma@claude-plugins-official` | user | 2.2.120 |
+| `figma@claude-plugins-official` | user | 2.2.157 |
 | `ecc@ecc` | user | 2.2.2 |
 | `mobile-app-builder@awesome-claude-code-plugins` | user | 1.0.0 |
 | `ui-designer@awesome-claude-code-plugins` | user | 1.0.0 |
 | `frontend-developer@awesome-claude-code-plugins` | user | 1.0.0 |
-| `frontend-design@claude-plugins-official` | user | ab024cdcfa7c |
+| `frontend-design@claude-plugins-official` | user | ea10b213686c |
 | `create-worktrees@awesome-claude-code-plugins` | user | 1.0.0 |
-| `commit-commands@claude-plugins-official` | user | ab024cdcfa7c |
+| `commit-commands@claude-plugins-official` | user | ea10b213686c |
 | `test-file@awesome-claude-code-plugins` | user | 1.0.0 |
 | `test-writer-fixer@awesome-claude-code-plugins` | user | 1.0.0 |
 | `documentation-generator@awesome-claude-code-plugins` | user | 1.0.0 |
-| `code-review@claude-plugins-official` | user | ab024cdcfa7c |
-| `security-guidance@claude-plugins-official` | user | 2.0.8 |
+| `code-review@claude-plugins-official` | user | ea10b213686c |
+| `security-guidance@claude-plugins-official` | user | 2.0.14 |
 | `rapid-prototyper@awesome-claude-code-plugins` | user | 1.0.0 |
-| `supabase@claude-plugins-official` | user | 0.1.15 |
-| `superpowers@claude-plugins-official` | user | 6.4.1 |
+| `supabase@claude-plugins-official` | user | 0.1.16 |
+| `superpowers@claude-plugins-official` | user | 7.0.0 |
 | `agent-manager-skill@awesome-claude-code-plugins` | user | 0.1.0 |
-| `skill-creator@claude-plugins-official` | user | ab024cdcfa7c |
+| `skill-creator@claude-plugins-official` | user | ea10b213686c |
 | `ai-engineer@awesome-claude-code-plugins` | user | 1.0.0 |
+| `chrisbanes-skills@chrisbanes-skills` | user | 2026.10.3 |
+| `android-review@android-review` | user | 1.8.0 |
+| `gradle-skills@gradle-skills` | user | 1.0.0 |
+| `claude-code-setup@claude-plugins-official` | user | 1.0.0 |
+| `pr-review-toolkit@claude-plugins-official` | user | ea10b213686c |
+| `code-simplifier@claude-plugins-official` | user | 1.0.0 |
+| `context7@claude-plugins-official` | user | ea10b213686c |
+| `plugin-dev@claude-plugins-official` | user | ea10b213686c |
+| `hookify@claude-plugins-official` | user | ea10b213686c |
+| `brag@brag` | user | 0.4.0 |
+| `prompt-improver@severity1-marketplace` | user | 0.6.3 |
+| `playwright@anthropic-plugin-directory` | user | 7d7dbbd9bc87-be1b3418 |
+| `github@anthropic-plugin-directory` | user | ea10b213686c-0e62e4cb |
+| `typescript-lsp@claude-plugins-official` | user | 1.0.0 |
+| `security-guidance@awesome-claude-code-plugins` | user | 1.0.0 |
+| `code-review-16urls@anthropic-plugin-directory` | user | 1.2.0-4bb30dadfc27 |
+| `code-modernization@anthropic-plugin-directory` | user | ca08d5e47d64-c08d297a |
+| `serena@anthropic-plugin-directory` | user | 1aa8f02ec832-534bf62f |
+| `ralph-loop@anthropic-plugin-directory` | user | 1.0.0-ea10b213686c |
+| `stitch-build@google-labs-code-stitch-skills` | project, user | 1.0.0, 1.0.0 |
+| `stitch-design@google-labs-code-stitch-skills` | project, user | 1.0.0, 1.0.0 |
+| `stitch-utilities@google-labs-code-stitch-skills` | project, user | 1.0.0, 1.0.0 |
+| `claude-md-management@anthropic-plugin-directory` | user | 1.0.0-ea10b213686c |
+| `cloudflare@claude-plugins-official` | user | 1.0.0 |
+| `hyperframes@claude-plugins-official` | user | 0.8.61 |
+| `token-weather@claude-code-playground-mods` | user | 0.1.0 |
+| `blast-radius@claude-code-playground-mods` | user | 0.1.0 |
+| `replay-theater@claude-code-playground-mods` | user | 0.1.0 |
+| `backend-architect@awesome-claude-code-plugins` | user | 1.0.0 |
 
-Known marketplaces: `awesome-claude-code-plugins`, `claude-plugins-official`, `ecc`
+Known marketplaces: `android-review`, `awesome-claude-code-plugins`, `brag`, `chrisbanes-skills`, `claude-code-playground-mods`, `claude-hud`, `claude-plugins-official`, `ecc`, `google-labs-code-stitch-skills`, `gradle-skills`, `severity1-marketplace`, `superpowers-marketplace`, `thedotmack`
 
 Slash commands: none
 
@@ -74,7 +107,10 @@ Design library: 0 curated entries at `/home/mert/.claude/design-skill-library`
 
 | Server | Scope | Transport | Env keys (names only) |
 |---|---|---|---|
+| `gemini` | user | stdio | — |
+| `google-cloud-cli` | user | http | — |
 | `media-bridge` | user | stdio | — |
+| `stitch` | user | http | — |
 
 Environment **values** are deliberately never recorded here — only their names.
 
