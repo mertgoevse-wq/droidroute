@@ -58,3 +58,4 @@
 {"ts":"2026-10-01T16:50:32+00:00","task":"chain","actor":"main","level":"info","action":"push","target":"git","result":"ok main@142ee23","extra":{}}
 {"ts":"2026-10-01T16:53:21+00:00","task":"chain","actor":"main","level":"info","action":"commit","target":"git","result":"0a60db2","extra":{"files":5}}
 {"ts":"2026-10-01T16:53:25+00:00","task":"chain","actor":"main","level":"info","action":"push","target":"git","result":"ok main@0a60db2","extra":{}}
+{"ts":"2026-10-17T00:28:03+00:00","task":"T-018","actor":"main","level":"info","action":"decide","target":"persist bind+auth mode; service persists what came up","result":"D-024","extra":{}}

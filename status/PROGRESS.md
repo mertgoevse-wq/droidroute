@@ -61,7 +61,7 @@ Per-component detail lives in [`status/components/`](components/).
 
 | Component | State |
 |---|---|
-| core-server | 🔨 T-018 next (T-017 done: `x-droidroute-request-id` auf jeder Antwort, ein Log-Record pro Request, Canary-Test grün, Logging-Kosten gemessen 0,13 ms gegen 5 ms Budget. Provider-Versuche fehlen bis Routing (Phase 06), daher kein `attempts`-Feld. Die Log-Senke ist noch nicht an `LogWriter` angeschlossen. T-016 hat named client keys: `dr_`-Präfix, gesalzenes SHA-256, Einmal-Ausgabe, Einzelwiderruf per Query-Filter und ein auf eine Minute gedrosselter lastUsed-Stempel. Der `AuthGate` bleibt unangetastet — die Verdrahtung des Stores in den Request-Pfad ist T-022) |
+| core-server | 🔨 T-018 code gelandet, Geräte-/Provider-Akzeptanz offen (siehe ERRORS). Vorher: T-018 next (T-017 done: `x-droidroute-request-id` auf jeder Antwort, ein Log-Record pro Request, Canary-Test grün, Logging-Kosten gemessen 0,13 ms gegen 5 ms Budget. Provider-Versuche fehlen bis Routing (Phase 06), daher kein `attempts`-Feld. Die Log-Senke ist noch nicht an `LogWriter` angeschlossen. T-016 hat named client keys: `dr_`-Präfix, gesalzenes SHA-256, Einmal-Ausgabe, Einzelwiderruf per Query-Filter und ein auf eine Minute gedrosselter lastUsed-Stempel. Der `AuthGate` bleibt unangetastet — die Verdrahtung des Stores in den Request-Pfad ist T-022) |
 | provider-layer | ⬜ not started |
 | accounts-oauth | ⬜ not started |
 | protocols | ⬜ not started |

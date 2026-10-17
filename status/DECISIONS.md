@@ -174,4 +174,11 @@ Design decisions that are **settled**. Do not re-open one without a new entry th
 - **alternatives:** Alle Header loggen und nur schwärzen (rejected: ein neues Header-Feld mit Credential wäre dann still durchgerutscht). Den Query-String loggen (rejected: Keys in Query-Strings sind üblich bei Fremd-Clients). `attempts: 0` als Platzhalter (rejected: das wäre eine falsche Aussage über den Routingpfad).
 - **consequences:** Die Log-Senke in `HttpServer` ist vorerst leer (Default). Verdrahtung an `LogWriter` folgt mit dem Service-Start. Gemessene Kosten pro Record 0,13 ms (1000 Läufe, JVM), Budget 5 ms.
 
+### D-024 — Bind- und Auth-Modus persistieren; der Service schreibt, was tatsächlich lief (T-018)
+- **date:** 2026-10-17
+- **context:** T-018 verlangt, dass ein Neustart nach einem Prozess-Kill Port, Bind-Modus und Auth-Modus wiederherstellt. Port und Consent lagen schon in DataStore, Bind- und Auth-Modus waren nirgends persistiert. Der Service las den Port außerdem nicht aus dem Store, sondern aus dem Intent-Extra mit Default 8787.
+- **decision:** `ServerModeStore` persistiert beide Modi als Enum-Namen in einem Schreibvorgang. `StartupSnapshot.build` ist rein (JVM-testbar) und ersetzt beschädigte Werte durch sichere Defaults, jeweils mit Hinweis. Der Service schreibt Modi und Port erst nach `ServerState.Running` zurück, also nur Konfigurationen, die nachweislich gestartet sind. Die Intent-Extras für Port, Bind- und Auth-Modus entfallen: es gibt keinen externen Aufrufer, und ein Extra könnte den gespeicherten Wert still überschreiben. Consent kommt weiterhin nur aus dem Store (D-014).
+- **alternatives:** Modi im Intent mitgeben (rejected: überschreibt den Neustart mit einem Default, genau das T-018 verhindern soll). Modi beim Ändern in der UI schreiben (rejected: UI ist Phase 07, und ein fehlgeschlagener Start würde einen nicht laufenden Zustand als Wahrheit speichern).
+- **consequences:** Bis Phase 07 gibt es keinen UI-Pfad, der die Modi ändert; der Standard bleibt LOCAL/NONE. Provider-Wiederherstellung läuft leer (`emptySet()`), bis die Registry steht (Phase 02). Gerätetest offen, siehe `status/ERRORS.md`.
+
 <!-- Append new decisions above this line, newest last. -->

@@ -18,6 +18,8 @@ import com.droidroute.app.R
 import com.droidroute.logging.LogLevel
 import com.droidroute.logging.LogWriter
 import com.droidroute.store.ExternalConsentStore
+import com.droidroute.store.PortSettingStore
+import com.droidroute.store.ServerModeStore
 import com.droidroute.store.SettingsDataStore
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -71,7 +73,17 @@ class DroidRouteService : Service() {
         // a suspend read, so the start is launched on the service scope rather
         // than run on the main thread's critical path; the controller's own
         // idempotency covers a second onStartCommand arriving in between.
-        serviceScope.launch { controller.start(configFor(intent)) }
+        serviceScope.launch {
+            val config = configFor()
+            val state = controller.start(config)
+            // Persist what actually came up, not what was requested: the next
+            // restart must restore a configuration that is known to have worked (T-018).
+            if (state is ServerState.Running) {
+                val store = SettingsDataStore.get(this@DroidRouteService)
+                ServerModeStore(store).record(config.bindMode, config.authMode)
+                PortSettingStore(store).recordBoundPort(config.port)
+            }
+        }
         return START_STICKY
     }
 
@@ -98,22 +110,31 @@ class DroidRouteService : Service() {
      * intent is a caller that can hand the floor whatever it wants to hear.
      * The extras exist for the mode and the port only.
      */
-    private suspend fun configFor(intent: Intent?): ServerConfig {
-        val defaults = ServerConfig()
-        val port = intent?.getIntExtra(EXTRA_PORT, defaults.port) ?: defaults.port
-        val bindMode = intent?.getStringExtra(EXTRA_BIND_MODE)
-            ?.let { name -> BindMode.entries.firstOrNull { it.name == name } }
-            ?: defaults.bindMode
-        val authMode = intent?.getStringExtra(EXTRA_AUTH_MODE)
-            ?.let { name -> AuthMode.entries.firstOrNull { it.name == name } }
-            ?: defaults.authMode
-        val consent = ExternalConsentStore(SettingsDataStore.get(this)).currentConsent()
-        return ServerConfig(
-            port = port,
-            bindMode = bindMode,
-            authMode = authMode,
-            externalConsent = consent,
+    private suspend fun configFor(): ServerConfig {
+        val store = SettingsDataStore.get(this)
+        val snapshot = StartupSnapshot.build(
+            storedPort = PortSettingStore(store).currentPort(),
+            storedBindMode = ServerModeStore(store).currentBindModeName(),
+            storedAuthMode = ServerModeStore(store).currentAuthModeName(),
+            // Consent is read from the store only, never from a caller: a caller
+            // that can pass consent is a caller that can satisfy the floor.
+            consent = ExternalConsentStore(store).currentConsent(),
+            // The provider registry does not exist yet (phase 02); no rows are restored.
+            providers = emptyList(),
+            knownProviderIds = emptySet(),
         )
+        val logs = logger()
+        snapshot.notes.forEach { note ->
+            logs.log(task = LOG_TASK, action = "restore", target = "startup", result = note, level = LogLevel.WARN)
+        }
+        val config = snapshot.config
+        logs.log(
+            task = LOG_TASK,
+            action = "startup",
+            target = "port=${config.port} bind=${config.bindMode.label} auth=${config.authMode.name.lowercase()}",
+            result = "providers=${snapshot.providerCount}",
+        )
+        return config
     }
 
     /**
@@ -295,22 +316,17 @@ class DroidRouteService : Service() {
         const val CHANNEL_ID = "droidroute_gateway"
         const val ACTION_STOP = "com.droidroute.server.STOP"
         const val NOTIFICATION_ID = 1
-        const val EXTRA_PORT = "com.droidroute.server.PORT"
-        const val EXTRA_BIND_MODE = "com.droidroute.server.BIND_MODE"
-        const val EXTRA_AUTH_MODE = "com.droidroute.server.AUTH_MODE"
         private const val REQUEST_CODE_STOP = 2
         private const val REQUEST_CODE_CONTENT = 3
 
         /** Log task label for records the app itself writes (not a plan task). */
         private const val LOG_TASK = "app"
 
-        fun start(context: Context, config: ServerConfig = ServerConfig()) {
+        /** Starts the service. The configuration comes from storage, not from the caller (T-018). */
+        fun start(context: Context) {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, DroidRouteService::class.java)
-                    .putExtra(EXTRA_PORT, config.port)
-                    .putExtra(EXTRA_BIND_MODE, config.bindMode.name)
-                    .putExtra(EXTRA_AUTH_MODE, config.authMode.name),
+                Intent(context, DroidRouteService::class.java),
             )
         }
 

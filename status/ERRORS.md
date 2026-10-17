@@ -173,3 +173,11 @@ Open and resolved problems. The chain stops when an entry is `open` and blocks t
 - task: T-008
 - message: T-008: App-side log writer
 - action: removed the offending value, rotated the key if it was real, retried
+
+## 2026-10-17 — T-018: Geräte- und Provider-Akzeptanz offen (nicht als bestanden gewertet)
+- status: open
+- task: T-018
+- symptom: Code gelandet (`StartupSnapshot`, `ServerModeStore`, Service-Verdrahtung). Zwei Akzeptanzkriterien sind nicht ausgeführt: `adb shell am force-stop com.droidroute.app` mit anschließendem Neustart, und "korrupte Provider-Zeile wird deaktiviert" gegen echte Room-Daten.
+- cause: Kein Gerät angeschlossen (D-012, accepted-risk). Der Provider-Registry existiert noch nicht (Phase 02), `DroidRouteService` übergibt deshalb `emptySet()`. Die Deaktivierungslogik ist rein getestet (`StartupSnapshotTest`), nicht gegen Room.
+- action: Task bleibt offen in PROGRESS/NEXT. Nach Geräteanschluss und T-025 nachholen: force-stop-Lauf und Provider-Zeile aus Room.
+- evidence: `logs/tasks/T-018.log`; 270 Tests, 61 Robolectric-Host-Fehler, sonst grün.
