@@ -9,7 +9,7 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | Phase | Tasks | Focus | Status |
 |---|---|---|---|
 | [00 — Foundation](../plan/phase-00-foundation/) | T-001 … T-010 | repo hygiene, toolchain, scaffold, CI smoke | ✅ 10/10 |
-| [01 — Core server](../plan/phase-01-core-server/) | T-011 … T-023 | foreground service, Ktor, port, bind modes, vault | 🔨 7/13 |
+| [01 — Core server](../plan/phase-01-core-server/) | T-011 … T-023 | foreground service, Ktor, port, bind modes, vault | 🔨 8/13 |
 | [02 — Provider framework](../plan/phase-02-provider-framework/) | T-024 … T-036 | manifest registry, generic adapters, discovery, keys | ⬜ 0/13 |
 | [03 — Provider catalog](../plan/phase-03-provider-catalog/) | T-037 … T-054 | Tier 1 free gateways, Tier 2 majors, custom providers | ⬜ 0/18 |
 | [04 — Accounts & OAuth](../plan/phase-04-accounts-oauth/) | T-055 … T-065 | Google AI Pro, Perplexity Sonar, GitHub, HuggingFace | ⬜ 0/11 |
@@ -47,7 +47,8 @@ Updated in the same commit as every completed task. A task is ticked only when i
 | T-014 | Bind modes and the enforced auth floor | 05ea58e |
 | T-015 | Auth gate middleware | 14b8e75 |
 | T-016 | Client API key generation, hashing and revocation | 97736f2 |
-| T-017 | Request logging, request ids and redaction | this commit |
+| T-017 | Request logging, request ids and redaction | a2aa08e |
+| T-018 | Config persistence & rehydration | f002254 (accepted-risk: device force-stop & Room provider-row acceptance open, see ERRORS) |
 
 ## Tooling inventory
 
@@ -61,7 +62,7 @@ Per-component detail lives in [`status/components/`](components/).
 
 | Component | State |
 |---|---|
-| core-server | 🔨 T-018 code gelandet, Geräte-/Provider-Akzeptanz offen (siehe ERRORS). Vorher: T-018 next (T-017 done: `x-droidroute-request-id` auf jeder Antwort, ein Log-Record pro Request, Canary-Test grün, Logging-Kosten gemessen 0,13 ms gegen 5 ms Budget. Provider-Versuche fehlen bis Routing (Phase 06), daher kein `attempts`-Feld. Die Log-Senke ist noch nicht an `LogWriter` angeschlossen. T-016 hat named client keys: `dr_`-Präfix, gesalzenes SHA-256, Einmal-Ausgabe, Einzelwiderruf per Query-Filter und ein auf eine Minute gedrosselter lastUsed-Stempel. Der `AuthGate` bleibt unangetastet — die Verdrahtung des Stores in den Request-Pfad ist T-022) |
+| core-server | 🔨 T-018 done (accepted-risk für Geräte-/Provider-Akzeptanz, siehe ERRORS): `StartupSnapshot` + `ServerModeStore` persistieren Port, Bind- und Auth-Modus; der Service schreibt nur, was tatsächlich lief. T-019 (Graceful Rebind) als nächstes. Vorher: T-017 done — `x-droidroute-request-id` auf jeder Antwort, ein Log-Record pro Request, Canary-Test grün, Logging-Kosten gemessen 0,13 ms gegen 5 ms Budget. Provider-Versuche fehlen bis Routing (Phase 06), daher kein `attempts`-Feld. Die Log-Senke ist noch nicht an `LogWriter` angeschlossen. T-016 hat named client keys: `dr_`-Präfix, gesalzenes SHA-256, Einmal-Ausgabe, Einzelwiderruf per Query-Filter und ein auf eine Minute gedrosselter lastUsed-Stempel. Der `AuthGate` bleibt unangetastet — die Verdrahtung des Stores in den Request-Pfad ist T-022 |
 | provider-layer | ⬜ not started |
 | accounts-oauth | ⬜ not started |
 | protocols | ⬜ not started |
