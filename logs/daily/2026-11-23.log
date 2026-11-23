@@ -1,0 +1,5 @@
+
+## Log rotation 2026-11-23T12:59:20+00:00
+- daily: keep 14, tasks: keep 60
+- archived to `logs/archive/` (local only, not committed)
+- chain.log untouched
